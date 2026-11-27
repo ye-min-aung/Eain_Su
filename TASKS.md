@@ -16,7 +16,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `chore: initialize project structure and docs`
 - [x] **0.2 Server scaffold** — Express + TypeScript, `/health`, environment validation, central error handler, 404 handler, Vitest + Supertest.
   Commit: `feat(server): scaffold Express API with health check`
-- [ ] **0.3 Server quality gate** — ESLint/typecheck/test scripts and GitHub Actions workflow.
+- [x] **0.3 Server quality gate** — ESLint/typecheck/test scripts and GitHub Actions workflow.
   Commit: `ci: add server typecheck, lint, and test workflow`
 - [ ] **0.4 Database foundation** — Prisma schema for `User`, `Apartment`, `ApartmentMember`; generated client; initial migration; local MySQL Compose file; `.env.example`.
   Commit: `feat(db): add Prisma schema and database foundation`

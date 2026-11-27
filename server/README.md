@@ -25,9 +25,13 @@ On PowerShell, use `Copy-Item .env.example .env`.
 | `npm run build` | Compile to `dist/` |
 | `npm start` | Run the compiled server |
 | `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm run check` | Typecheck + lint + tests |
 | `npm test` | Run all tests |
 | `npm run test:watch` | Run tests in watch mode |
 | `npx vitest run tests/health.test.ts` | Run one test file |
+
+TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet.
 
 ## Health check
 

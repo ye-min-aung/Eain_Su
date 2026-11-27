@@ -34,8 +34,10 @@
 - Keep each commit independently understandable; do not mix server and mobile work in one commit.
 
 ## Commands
+- On Windows/PowerShell, use `npm.cmd` and `npx.cmd`; the `.ps1` shims are blocked by execution policy.
 - Server setup: `cd server && npm install`, then `Copy-Item .env.example .env` on PowerShell.
 - Server dev: `cd server && npm run dev`.
-- Server checks: `cd server && npm run typecheck && npm test`.
-- Single server test: `cd server && npx vitest run tests/health.test.ts`.
+- Server checks: `cd server && npm run check` (typecheck + lint + tests).
+- Single server test: `cd server && npx.cmd vitest run tests/health.test.ts`.
 - Server build/start: `cd server && npm run build && npm start`.
+- TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet. Do not upgrade it without upgrading the lint stack.
