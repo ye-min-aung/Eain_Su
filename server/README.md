@@ -12,18 +12,40 @@ Express + TypeScript API for the Eain Su apartment management app.
 ```bash
 npm install
 cp .env.example .env
+npm run db:generate
 npm run dev
 ```
 
 On PowerShell, use `Copy-Item .env.example .env`.
+
+For local MySQL, start the database from the repository root:
+
+```bash
+docker compose up -d mysql
+```
+
+Docker is optional; any MySQL 8-compatible server works. Docker is not currently installed on the development machine.
+
+## Database
+
+Prisma 7 uses `@prisma/adapter-mariadb` and a generated client at `src/generated/prisma`. The generated directory is gitignored; `npm install` runs `prisma generate` automatically.
+
+```bash
+npm run db:generate   # regenerate after schema changes
+npm run db:migrate    # create/apply a dev migration (requires DATABASE_URL)
+npm run db:deploy     # apply committed migrations (production/TiDB)
+npm run db:studio     # inspect data
+```
+
+TiDB Cloud requires `?sslaccept=strict` on `DATABASE_URL`; the adapter maps that to a verified TLS connection. Keep the connection pool small (5) on free instances.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start with hot reload |
-| `npm run build` | Compile to `dist/` |
-| `npm start` | Run the compiled server |
+| `npm run build` | Bundle to `dist/` with tsup |
+| `npm start` | Run the bundled server |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 | `npm run check` | Typecheck + lint + tests |

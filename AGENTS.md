@@ -40,4 +40,7 @@
 - Server checks: `cd server && npm run check` (typecheck + lint + tests).
 - Single server test: `cd server && npx.cmd vitest run tests/health.test.ts`.
 - Server build/start: `cd server && npm run build && npm start`.
+- Local database: from the repo root, `docker compose up -d mysql` (Docker is not installed yet), then `cd server && npm run db:migrate`.
+- Prisma generate: `cd server && npm run db:generate`; production migrations: `npm run db:deploy`.
+- Prisma 7 uses `@prisma/adapter-mariadb`. The client is generated into `server/src/generated/prisma` (gitignored); run `npm run db:generate` after schema changes.
 - TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet. Do not upgrade it without upgrading the lint stack.

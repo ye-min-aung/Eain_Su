@@ -18,7 +18,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(server): scaffold Express API with health check`
 - [x] **0.3 Server quality gate** — ESLint/typecheck/test scripts and GitHub Actions workflow.
   Commit: `ci: add server typecheck, lint, and test workflow`
-- [ ] **0.4 Database foundation** — Prisma schema for `User`, `Apartment`, `ApartmentMember`; generated client; initial migration; local MySQL Compose file; `.env.example`.
+- [x] **0.4 Database foundation** — Prisma schema for `User`, `Apartment`, `ApartmentMember`; generated client; initial migration; local MySQL Compose file; `.env.example`.
   Commit: `feat(db): add Prisma schema and database foundation`
 - [ ] **0.5 Mobile scaffold** — Expo + TypeScript + Expo Router tabs; API client hitting `/health`; `.env.example`.
   Commit: `feat(mobile): scaffold Expo app and API health check`

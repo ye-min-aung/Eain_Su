@@ -1,0 +1,63 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum ApartmentRole {
+  admin
+  member
+  guest
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  displayName  String   @map("display_name") @db.VarChar(100)
+  locale       String   @default("en") @db.VarChar(10)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  memberships       ApartmentMember[]
+  createdApartments Apartment[]       @relation("ApartmentCreator")
+
+  @@map("users")
+}
+
+model Apartment {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(120)
+  address     String?  @db.VarChar(255)
+  inviteCode  String   @unique @map("invite_code") @db.VarChar(16)
+  createdById String   @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy User              @relation("ApartmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members   ApartmentMember[]
+
+  @@index([createdById])
+  @@map("apartments")
+}
+
+model ApartmentMember {
+  id          String        @id @default(cuid())
+  apartmentId String        @map("apartment_id")
+  userId      String        @map("user_id")
+  role        ApartmentRole @default(member)
+  joinedAt    DateTime      @default(now()) @map("joined_at")
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([apartmentId, userId])
+  @@index([userId])
+  @@map("apartment_members")
+}

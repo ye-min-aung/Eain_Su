@@ -5,5 +5,8 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     restoreMocks: true,
+    env: {
+      DATABASE_URL: 'mysql://eainsu:eainsu@localhost:3306/eainsu?sslaccept=strict',
+    },
   },
 });
