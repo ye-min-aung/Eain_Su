@@ -1,0 +1,34 @@
+# Render Blueprint for the free-tier API.
+# Usage: Render Dashboard -> New -> Blueprint -> connect this repository.
+# Secrets marked `sync: false` are prompted for during creation and never stored in git.
+services:
+  - type: web
+    name: eainsu-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      # TiDB Cloud Starter; append ?sslaccept=strict&connection_limit=5
+      - key: DATABASE_URL
+        sync: false
+      # Generated once by Render and kept for the life of the service.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Native apps do not send an Origin. Restrict this when a web client ships.
+      - key: CORS_ORIGIN
+        value: '*'

@@ -24,7 +24,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(mobile): scaffold Expo app and API health check`
 - [x] **0.6 Architecture and API contract** — `docs/architecture.md`, `docs/api.md` (OpenAPI skeleton), ERD.
   Commit: `docs: add architecture and API contract`
-- [ ] **0.7 Deployment configuration** — `render.yaml`, production env checklist, migration instructions.
+- [x] **0.7 Deployment configuration** — `render.yaml`, production env checklist, migration instructions.
   Commit: `chore: add free-tier deployment configuration`
 
 ## Phase 1 — MVP Backend

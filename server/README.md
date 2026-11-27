@@ -55,6 +55,18 @@ TiDB Cloud requires `?sslaccept=strict` on `DATABASE_URL`; the adapter maps that
 
 TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet.
 
+## Deployment
+
+The service deploys to Render from the root `render.yaml` Blueprint. Build and start commands live there; do not configure them manually unless you are using the fallback path in `docs/deployment.md`.
+
+Apply production migrations from local or CI before deploying:
+
+```bash
+npm run db:deploy
+```
+
+Free Render has no pre-deploy command, so migrations never run automatically.
+
 ## Health check
 
 ```http

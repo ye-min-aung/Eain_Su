@@ -42,7 +42,7 @@ Phase 3 – Bonus Features:
 -	Performance: Real-time or near real-time updates
 
 Deployment (free tier, no card):
--	API: Render Free Web Service (sleeps after 15 minutes; ephemeral disk)
+-	API: Render Free Web Service via `render.yaml` (sleeps after 15 minutes; ephemeral disk)
 -	Database: TiDB Cloud Starter
 -	Mobile: Android APK via Expo EAS Free
 -	Images: Cloudinary Free

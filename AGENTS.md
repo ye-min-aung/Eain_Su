@@ -21,7 +21,7 @@
 - Store timestamps in UTC and display them in `Asia/Yangon`.
 
 ## Deployment (free tier, no card)
-- API: Render Free Web Service. Bind `0.0.0.0:$PORT`; free instances sleep after 15 minutes and have an ephemeral disk. No pre-deploy commands on the free plan.
+- API: Render Free Web Service. `render.yaml` at the repo root is the Blueprint source of truth. Bind `0.0.0.0:$PORT`; free instances sleep after 15 minutes and have an ephemeral disk. No pre-deploy commands on the free plan; the build uses `npm ci --include=dev` so Prisma and tsup are available.
 - Database: TiDB Cloud Starter, MySQL-compatible. Keep Prisma's `provider = "mysql"` and append `?sslaccept=strict` to `DATABASE_URL`. It scales to zero, so the first query may also be slow.
 - Mobile: Android APK only, built with Expo EAS Free; iOS would require the $99/year Apple Developer Program.
 - Images: Cloudinary, never Render's local disk. Push: Firebase Spark/FCM; don't use Cloud Functions (requires Blaze/card).

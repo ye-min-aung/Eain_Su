@@ -30,18 +30,33 @@ Target: **$0/month, no credit card, Android only**.
 Set these in the Render dashboard, never in git:
 
 ```dotenv
+# Phase 0-1
 DATABASE_URL=mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5
 JWT_ACCESS_SECRET=
 JWT_REFRESH_SECRET=
+CORS_ORIGIN=*
+
+# Phase 2
+CRON_SECRET=
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY=
 CLOUDINARY_URL=
-CRON_SECRET=
-CORS_ORIGIN=
 ```
 
-Render injects `PORT`. The server must listen on `0.0.0.0` and use `process.env.PORT`, not a hardcoded `localhost:3000`.
+| Variable | Required from | Notes |
+|---|---|---|
+| `DATABASE_URL` | Task 0.4 | TiDB connection string; keep `?sslaccept=strict` |
+| `JWT_ACCESS_SECRET` | Task 1.2 | At least 32 random bytes; different from the refresh secret |
+| `JWT_REFRESH_SECRET` | Task 1.2 | At least 32 random bytes |
+| `CORS_ORIGIN` | Task 1.2 | `*` for the native demo; exact web origin otherwise |
+| `CRON_SECRET` | Task 2.1 | Sent as `x-cron-secret` by cron-job.org |
+| `FIREBASE_*` | Task 2.3 | Firebase Admin service account |
+| `CLOUDINARY_URL` | Task 2.4 | Signed receipt uploads |
+
+Render injects `PORT`; do not set it. The server binds `0.0.0.0` and reads `process.env.PORT`.
+
+`render.yaml` generates both JWT secrets with `generateValue: true`, so they exist before Task 1.2. If you prefer your own, replace them in the dashboard. Rotating either secret invalidates every existing access/refresh token.
 
 Firebase private keys contain newlines. Store the service-account JSON base64-encoded and decode it at startup, or replace newlines with `\n` and normalize them in code.
 
@@ -50,27 +65,45 @@ Firebase private keys contain newlines. Store the service-account JSON base64-en
 1. Create a Starter instance and copy the MySQL connection string.
 2. Append `?sslaccept=strict` (required for TiDB Cloud public endpoints) and `connection_limit=5`.
 3. Keep Prisma's datasource at `provider = "mysql"`.
-4. Run migrations against the production database from your machine or a GitHub Action:
-
-   ```bash
-   DATABASE_URL="..." npx prisma migrate deploy
-   ```
+4. Run migrations against the production database from your machine or a GitHub Action before the first deploy. See [section 8](#8-migration-runbook).
 
 5. Test migrations against TiDB early. TiDB is MySQL-compatible, not identical; current versions support foreign keys, but verify the generated DDL.
 
-Free Render has no pre-deploy command, so migrations cannot run there automatically. For a single-instance demo, `npx prisma migrate deploy && npm start` as the start command is acceptable; for anything more serious, run migrations from CI before deployment.
+Free Render has no pre-deploy command, so migrations cannot run there automatically. Do not chain `prisma migrate deploy` into the start command: it needs dev dependencies, slows every boot, and hides migration failures behind a failed health check. Apply migrations first, then deploy.
 
 TiDB Starter scales to zero when idle, so the first query after inactivity can be slow. Free plans have no production-grade backup guarantee; export data periodically with `mysqldump`.
 
 ## 2. API: Render Free Web Service
 
+### Blueprint (recommended)
+
+`render.yaml` at the repo root is the source of truth for the service: free plan, Singapore region (closest to Myanmar), `server` root directory, build/start commands, health check, and generated JWT secrets.
+
+1. Push the repository to GitHub. Private repositories work.
+2. In Render, choose **New → Blueprint** and connect the repository.
+3. Apply the detected `render.yaml`.
+4. Paste `DATABASE_URL` when prompted. Render generates `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.
+5. Wait for the build, then open `https://<service>.onrender.com/health`. The URL may add a suffix if `eainsu-api` is taken.
+6. If a web client is deployed, replace `CORS_ORIGIN=*` with its exact origin.
+
+If Singapore is unavailable for the free plan, change `region` in `render.yaml` and redeploy.
+
+### Manual service (fallback)
+
 1. Create a **New Web Service** from the GitHub repo.
 2. Set **Root Directory** to `server`.
-3. Build command: `npm ci && npm run build`.
+3. Build command: `npm ci --include=dev && npm run build`.
 4. Start command: `npm start`.
 5. Health check path: `/health`.
 6. Add the environment variables above.
 7. Deploy and verify `https://<service>.onrender.com/health`.
+
+### Build notes
+
+- `--include=dev` is required. Prisma CLI and tsup are dev dependencies, and Render sets `NODE_ENV=production`, which would otherwise skip them.
+- `npm ci` runs the server's `postinstall` hook (`prisma generate`), so the gitignored client exists before the build.
+- The build bundles the server to `dist/server.js` with tsup.
+- Free Render has no pre-deploy commands. Apply migrations before deploying (section 8).
 
 Free-plan constraints:
 
@@ -122,16 +155,89 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 - Do not use in-process `node-cron`: the free instance sleeps and restarts.
 - Make jobs idempotent; retries and overlapping runs are possible.
 
-## 7. Go-live checklist
+## 7. Production checklist
 
-- [ ] `/health` returns 200 over HTTPS
-- [ ] Production migrations applied
-- [ ] Register → login → refresh → logout works after a cold start
-- [ ] One image uploads to Cloudinary and downloads in the app
-- [ ] Push notification arrives on a physical Android device
-- [ ] Cron endpoint rejects missing or wrong `CRON_SECRET`
-- [ ] Database export taken
-- [ ] Render logs show no secret values
+### Database
+
+- [ ] TiDB Cloud Starter created in Singapore (or the closest region to the API).
+- [ ] `DATABASE_URL` ends with `?sslaccept=strict&connection_limit=5`.
+- [ ] `npm run db:deploy` succeeds from local or CI before the first deploy.
+- [ ] `npx prisma migrate status` reports "Database schema is up to date".
+- [ ] A `mysqldump` export exists; free TiDB has no guaranteed backups.
+
+### API
+
+- [ ] `render.yaml` Blueprint applied and the latest deploy is live.
+- [ ] `/health` returns 200 over HTTPS after a cold start.
+- [ ] `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are present, different, and at least 32 bytes.
+- [ ] `CORS_ORIGIN` is intentionally `*` (native demo) or an exact web origin.
+- [ ] `PORT` is not set manually; Render injects it.
+- [ ] Render logs contain no secrets, tokens, or Prisma connection errors.
+
+### Mobile
+
+- [ ] APK built with `EXPO_PUBLIC_API_URL=https://<service>.onrender.com` (origin only, no `/api/v1`).
+- [ ] Cold-start check: health card turns online after a retry.
+- [ ] Register → login → kill app → refresh → logout works against production.
+- [ ] Duplicate email and wrong password return safe errors.
+
+### Phase 2 additions
+
+- [ ] `CRON_SECRET` set and the cron endpoint rejects missing/wrong values.
+- [ ] Firebase env vars set; a push arrives on a physical Android device.
+- [ ] Cloudinary env vars set; a receipt uploads directly and downloads in the app.
+- [ ] cron-job.org schedule exists and overlapping runs are safe.
+- [ ] Invalid FCM tokens are deleted when FCM rejects them.
+
+## 8. Migration runbook
+
+Production migrations run from a trusted machine or CI. **Never** run `prisma migrate dev` against TiDB: it can reset data.
+
+### First deploy
+
+1. Create the TiDB Starter instance and copy the connection string.
+2. Add `?sslaccept=strict&connection_limit=5`.
+3. Apply the committed migrations with `db:deploy` (below).
+4. Confirm `migrate status`, then deploy the API.
+
+### Apply committed migrations
+
+PowerShell:
+
+```powershell
+$env:DATABASE_URL = "mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5"
+cd server
+npm.cmd run db:deploy
+npx.cmd prisma migrate status
+Remove-Item Env:DATABASE_URL
+```
+
+Bash:
+
+```bash
+export DATABASE_URL="mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5"
+cd server
+npm run db:deploy
+npx prisma migrate status
+unset DATABASE_URL
+```
+
+### Rules
+
+- Schema change workflow: edit `prisma/schema.prisma`, run `npm run db:migrate -- --name <change>` against local MySQL, then commit the schema and the new migration together.
+- `db:migrate` (`prisma migrate dev`) is local only. `db:deploy` (`prisma migrate deploy`) is for TiDB and CI.
+- Never edit a migration that has already been applied. Add a new one.
+- Never run `prisma migrate reset` against production.
+- Before a destructive migration, take a dump:
+
+  ```bash
+  mysqldump --host HOST --port 4000 --user USER --password \
+    --ssl-mode=VERIFY_IDENTITY DATABASE > backup.sql
+  ```
+
+  Use TiDB's CA certificate if your client requires one.
+- If a migration fails, stop deploying, read the generated SQL, and fix forward with a new migration. Restore the dump only if data was lost or corrupted.
+- Do not seed production with test accounts or passwords. Demo data is created through the app or API.
 
 ## Avoid
 
