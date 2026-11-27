@@ -3,6 +3,7 @@
 ## Current state
 - Project root is this directory, and it is now a git repository. `README.md` is the product source of truth; `TASKS.md` tracks implementation order.
 - The server and the Expo mobile scaffold exist; product screens are still being built. Do not assume a command exists until its package and scripts are committed.
+- `docs/architecture.md`, `docs/api.md`, and `docs/erd.md` define the Phase 1 design and REST contract. Keep them in sync with schema or endpoint changes.
 - This checkout uses a repo-local personal git identity. Do not change the global `user.name`/`user.email`, which belong to the work account.
 
 ## Stack

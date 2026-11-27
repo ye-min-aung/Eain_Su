@@ -22,7 +22,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(db): add Prisma schema and database foundation`
 - [x] **0.5 Mobile scaffold** — Expo + TypeScript + Expo Router tabs; API client hitting `/health`; `.env.example`.
   Commit: `feat(mobile): scaffold Expo app and API health check`
-- [ ] **0.6 Architecture and API contract** — `docs/architecture.md`, `docs/api.md` (OpenAPI skeleton), ERD.
+- [x] **0.6 Architecture and API contract** — `docs/architecture.md`, `docs/api.md` (OpenAPI skeleton), ERD.
   Commit: `docs: add architecture and API contract`
 - [ ] **0.7 Deployment configuration** — `render.yaml`, production env checklist, migration instructions.
   Commit: `chore: add free-tier deployment configuration`

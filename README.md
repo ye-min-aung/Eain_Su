@@ -50,6 +50,12 @@ Deployment (free tier, no card):
 -	Scheduled jobs: cron-job.org
 -	Runbook: docs/deployment.md
 
+Documentation:
+-	docs/architecture.md — system design, auth flow, tenancy, and free-tier constraints
+-	docs/api.md — Phase 1 REST contract with an OpenAPI 3.1 skeleton
+-	docs/erd.md — tables, keys, indexes, and invariants
+-	docs/deployment.md — Render, TiDB, EAS, Firebase, Cloudinary, and cron setup
+
 
 4.	Entity Relationship Overview
 
