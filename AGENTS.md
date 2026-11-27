@@ -2,7 +2,8 @@
 
 ## Current state
 - Project root is this directory, and it is now a git repository. `README.md` is the product source of truth; `TASKS.md` tracks implementation order.
-- Application code is being scaffolded. Do not assume a command exists until its package and scripts are committed.
+- The server and the Expo mobile scaffold exist; product screens are still being built. Do not assume a command exists until its package and scripts are committed.
+- This checkout uses a repo-local personal git identity. Do not change the global `user.name`/`user.email`, which belong to the work account.
 
 ## Stack
 - Mobile: React Native via Expo, TypeScript, Expo Router. Use EAS development builds for Firebase/native push; Expo Go cannot load React Native Firebase.
@@ -43,4 +44,7 @@
 - Local database: from the repo root, `docker compose up -d mysql` (Docker is not installed yet), then `cd server && npm run db:migrate`.
 - Prisma generate: `cd server && npm run db:generate`; production migrations: `npm run db:deploy`.
 - Prisma 7 uses `@prisma/adapter-mariadb`. The client is generated into `server/src/generated/prisma` (gitignored); run `npm run db:generate` after schema changes.
-- TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet. Do not upgrade it without upgrading the lint stack.
+- Mobile setup: `cd mobile && npm install`, then `Copy-Item .env.example .env`. Set `EXPO_PUBLIC_API_URL` to the API origin (`http://10.0.2.2:3000` on the Android emulator).
+- Mobile dev: `cd mobile && npm start` (or `npm run android` / `npm run web`).
+- Mobile checks: `cd mobile && npm run check` (typecheck + lint).
+- Server TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet. Do not upgrade it without upgrading the lint stack. The mobile app uses the TypeScript version required by Expo.

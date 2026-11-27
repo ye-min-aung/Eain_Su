@@ -86,8 +86,10 @@ Free-plan constraints:
 1. Set the API URL at build time:
 
    ```bash
-   EXPO_PUBLIC_API_URL=https://<service>.onrender.com/api/v1
+   EXPO_PUBLIC_API_URL=https://<service>.onrender.com
    ```
+
+   This is the API origin only. The health check is `GET /health`; versioned routes such as `/api/v1/auth/login` are added later.
 
 2. Configure an EAS `preview` profile with `"android": { "buildType": "apk" }`. The default production build is an AAB for Google Play.
 3. Build and distribute:
