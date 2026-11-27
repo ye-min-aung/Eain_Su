@@ -14,7 +14,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 - [x] **0.1 Project bootstrap** — flatten the repo, initialize git, add README/AGENTS/deployment runbook and this plan.
   Commit: `chore: initialize project structure and docs`
-- [ ] **0.2 Server scaffold** — Express + TypeScript, `/health`, environment validation, central error handler, 404 handler, Vitest + Supertest.
+- [x] **0.2 Server scaffold** — Express + TypeScript, `/health`, environment validation, central error handler, 404 handler, Vitest + Supertest.
   Commit: `feat(server): scaffold Express API with health check`
 - [ ] **0.3 Server quality gate** — ESLint/typecheck/test scripts and GitHub Actions workflow.
   Commit: `ci: add server typecheck, lint, and test workflow`

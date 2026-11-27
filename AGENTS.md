@@ -32,3 +32,10 @@
 - Use conventional commits, e.g. `feat(server): add health endpoint`, `feat(mobile): scaffold Expo app`, `docs: add architecture`.
 - Run the affected package's typecheck, lint, and tests before committing. Exact commands are added here as each package lands.
 - Keep each commit independently understandable; do not mix server and mobile work in one commit.
+
+## Commands
+- Server setup: `cd server && npm install`, then `Copy-Item .env.example .env` on PowerShell.
+- Server dev: `cd server && npm run dev`.
+- Server checks: `cd server && npm run typecheck && npm test`.
+- Single server test: `cd server && npx vitest run tests/health.test.ts`.
+- Server build/start: `cd server && npm run build && npm start`.
