@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. Health, authentication, current-user, apartment, membership, and task endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
+Status: **draft for Phase 1**. Health, authentication, current-user, apartment, membership, task, and expense endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`
@@ -81,7 +81,7 @@ Validation always returns `400` (not `422`). `404` is used instead of `403` when
 ## Conventions
 
 - IDs are opaque CUID strings; do not parse or sort by them.
-- Money is an integer number of kyats in `amountMmk`; never a float or a string.
+- Money is an integer number of kyats in `amountMmk`, represented as an exact JSON integer within JavaScript's safe integer range.
 - Timestamps are ISO 8601 UTC (`2026-11-27T10:15:30.000Z`). The app renders `Asia/Yangon`.
 - Emails are trimmed and lowercased. Passwords are 8–128 characters.
 - Unknown fields in write bodies are rejected, so client typos fail instead of being ignored.
@@ -655,6 +655,7 @@ paths:
       tags: [Expenses]
       operationId: createExpense
       summary: Record an expense and persist its shares
+      description: A split supports up to 100 participants. Only an admin can record an expense paid by another member.
       parameters:
         - $ref: '#/components/parameters/ApartmentId'
       requestBody:
@@ -1265,6 +1266,7 @@ components:
         memberIds:
           type: array
           minItems: 1
+          maxItems: 100
           uniqueItems: true
           items:
             type: string
@@ -1280,6 +1282,7 @@ components:
         shares:
           type: array
           minItems: 1
+          maxItems: 100
           items:
             $ref: '#/components/schemas/ExpenseShareInput'
 

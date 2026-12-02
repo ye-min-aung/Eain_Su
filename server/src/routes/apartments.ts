@@ -5,6 +5,7 @@ import { authenticatedUserId, requireAuthentication } from '../middleware/requir
 import { limitRequests } from '../middleware/rate-limit.js';
 import { createApartment, getApartment, inviteCodePattern, listApartments, rotateInviteCode } from '../services/apartments.js';
 import { changeMemberRole, joinApartment, listMembers, removeMember } from '../services/members.js';
+import { expenseRouter } from './expenses.js';
 import { taskRouter } from './tasks.js';
 
 const apartmentInput = z.strictObject({
@@ -17,6 +18,7 @@ const roleInput = z.strictObject({ role: z.enum(['admin', 'member', 'guest']) })
 export const apartmentRouter = Router();
 apartmentRouter.use(requireAuthentication);
 apartmentRouter.use('/:apartmentId/tasks', taskRouter);
+apartmentRouter.use('/:apartmentId/expenses', expenseRouter);
 
 apartmentRouter.get('/', async (request, response) => {
   response.json({ items: await listApartments(authenticatedUserId(request)) });

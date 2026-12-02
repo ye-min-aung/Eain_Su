@@ -30,6 +30,9 @@ model User {
   refreshTokens     RefreshToken[]
   createdTasks      Task[]            @relation("TaskCreator")
   assignedTasks     Task[]            @relation("TaskAssignee")
+  paidExpenses      Expense[]         @relation("ExpensePayer")
+  recordedExpenses  Expense[]         @relation("ExpenseCreator")
+  expenseShares     ExpenseShare[]
 
   @@map("users")
 }
@@ -67,6 +70,7 @@ model Apartment {
   createdBy User              @relation("ApartmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
   members   ApartmentMember[]
   tasks     Task[]
+  expenses  Expense[]
 
   @@index([createdById])
   @@map("apartments")
@@ -115,4 +119,56 @@ model Task {
   @@index([assignedToId, apartmentId])
   @@index([createdById])
   @@map("tasks")
+}
+
+enum ExpenseCategory {
+  electricity
+  water
+  internet
+  rent
+  other
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  apartmentId String          @map("apartment_id")
+  title       String          @db.VarChar(160)
+  category    ExpenseCategory
+  amountMmk   BigInt          @map("amount_mmk")
+  paidById    String          @map("paid_by_id")
+  createdById String          @map("created_by_id")
+  spentAt     DateTime        @map("spent_at")
+  note        String?         @db.VarChar(500)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  apartment Apartment      @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  paidBy    User           @relation("ExpensePayer", fields: [paidById], references: [id], onDelete: Restrict)
+  createdBy User           @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  shares    ExpenseShare[]
+
+  @@unique([apartmentId, id])
+  @@index([apartmentId, spentAt, id])
+  @@index([apartmentId, category, spentAt, id])
+  @@index([apartmentId, paidById])
+  @@index([paidById])
+  @@index([createdById])
+  @@map("expenses")
+}
+
+model ExpenseShare {
+  id          String   @id @default(cuid())
+  apartmentId String   @map("apartment_id")
+  expenseId   String   @map("expense_id")
+  userId      String   @map("user_id")
+  amountMmk   BigInt   @map("amount_mmk")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  expense Expense @relation(fields: [apartmentId, expenseId], references: [apartmentId, id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([apartmentId, expenseId, userId])
+  @@index([apartmentId, userId])
+  @@index([userId])
+  @@map("expense_shares")
 }

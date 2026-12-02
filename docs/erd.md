@@ -92,6 +92,7 @@ erDiagram
 
   expense_shares {
     varchar id PK
+    varchar apartment_id FK
     varchar expense_id FK
     varchar user_id FK
     bigint amount_mmk "integer kyats"
@@ -160,16 +161,16 @@ erDiagram
 - `category` is a MySQL enum; utility bills are categories, not separate tables.
 - `paid_by_id` and `created_by_id` may differ — an admin can record a bill someone else paid.
 - `spent_at` is UTC; clients send ISO 8601.
-- Indexes: `(apartment_id, spent_at)`, `paid_by_id`.
+- Indexes cover `(apartment_id, spent_at, id)`, `(apartment_id, category, spent_at, id)`, `(apartment_id, paid_by_id)`, and both user foreign keys.
 - Deleting an expense cascades its shares; only an admin can delete in the MVP.
 
 ### expense_shares
 
-- `UNIQUE(expense_id, user_id)`.
+- `UNIQUE(apartment_id, expense_id, user_id)`. A composite foreign key binds each share to its expense's apartment.
 - `amount_mmk` is persisted, never recalculated from the current member list.
 - Service invariant: `SUM(expense_shares.amount_mmk) = expenses.amount_mmk`, every share is a positive integer, and every user is a current member.
 - Equal split: `floor(amount / n)` each; the remaining kyats go to the payer's share. The payer must be one of the participants. Custom splits must add up exactly.
-- Index: `user_id` for balance queries.
+- Indexes: `(apartment_id, user_id)` for balance queries and `user_id` for the user foreign key.
 
 ### electricity_status_history
 
