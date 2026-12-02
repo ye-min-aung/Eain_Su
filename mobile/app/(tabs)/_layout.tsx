@@ -35,6 +35,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="tasks"
+        options={{
+          title: 'Chores',
+          tabBarIcon: ({ color }) => (
+            <SymbolView name={{ ios: 'checkmark.circle', android: 'checklist', web: 'checklist' }} tintColor={color} size={26} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
