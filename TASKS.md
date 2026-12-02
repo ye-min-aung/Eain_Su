@@ -48,7 +48,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 ## Phase 1 — MVP Mobile
 
-- [ ] **1.9 Auth flow** — register/login screens, SecureStore refresh token, automatic refresh, sign-out.
+- [x] **1.9 Auth flow** — register/login screens, SecureStore refresh token, automatic refresh, sign-out.
   Commit: `feat(mobile): add authentication flow`
 - [ ] **1.10 Apartment dashboard** — create/join apartment, member summary, current electricity status.
   Commit: `feat(mobile): add apartment dashboard`

@@ -28,6 +28,8 @@ On PowerShell, use `Copy-Item .env.example .env`.
 
 Expo Go is enough for JS-only development. Push notifications need an EAS development build because React Native Firebase does not load in Expo Go.
 
+Registration and sign-in require a migrated API with `JWT_ACCESS_SECRET` configured. Native devices retain the refresh token in SecureStore. The browser preview keeps its session in memory, so reloading requires signing in again.
+
 ## Commands
 
 | Command | Purpose |

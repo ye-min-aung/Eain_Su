@@ -1,0 +1,62 @@
+import { useRef, useState } from 'react';
+
+import { Button, ErrorMessage, Field, Heading, Page, Panel, Subtitle } from '@/components/ui';
+import { registerAccount, useAuth } from '@/lib/auth';
+
+export default function SignInScreen() {
+  const { signIn } = useAuth();
+  const [registering, setRegistering] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submitting = useRef(false);
+
+  async function submit() {
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError(null);
+    let created = false;
+
+    try {
+      if (registering) {
+        await registerAccount({ displayName: name.trim(), email, password });
+        created = true;
+        setRegistering(false);
+      }
+      await signIn({ email, password });
+      setPassword('');
+    } catch (failure) {
+      const explanation = failure instanceof Error ? failure.message : 'Please try again.';
+      setError(created ? `Your account was created. Sign in to continue. ${explanation}` : explanation);
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+
+  const incomplete = !email.trim() || !password || (registering && !name.trim());
+
+  return (
+    <Page>
+      <Heading>{registering ? 'Create an account' : 'Sign in to Eain Su'}</Heading>
+      {registering ? <Subtitle>Use at least 8 characters for your password.</Subtitle> : null}
+      <Panel>
+        {registering && <Field label="Display name" value={name} onChangeText={setName} autoComplete="name" editable={!busy} />}
+        <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
+        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
+          autoComplete={registering ? 'new-password' : 'current-password'} editable={!busy} />
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+        <Button label={busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'} disabled={busy || incomplete}
+          onPress={() => { void submit(); }} />
+      </Panel>
+      <Button label={registering ? 'Back to sign in' : 'Create an account'} secondary disabled={busy} onPress={() => {
+        setRegistering(!registering);
+        setError(null);
+        setPassword('');
+      }} />
+    </Page>
+  );
+}

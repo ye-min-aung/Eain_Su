@@ -126,25 +126,18 @@ export default function HomeScreen() {
   const [attempt, setAttempt] = useState(0);
 
   const background = useThemeColor({}, 'background');
-  const muted = useThemeColor({}, 'textMuted');
   const tint = useThemeColor({}, 'tint');
 
   return (
     <View style={[styles.container, { backgroundColor: background }]}>
       <Text style={[styles.eyebrow, { color: tint }]}>EAIN SU</Text>
       <Text style={styles.title}>Your apartment, in sync.</Text>
-      <Text style={[styles.subtitle, { color: muted }]}>
-        Track bills, chores, and power status together.
-      </Text>
 
       <ApiStatusCard
         key={attempt}
         onRetry={() => setAttempt((value) => value + 1)}
       />
 
-      <Text style={[styles.hint, { color: muted }]}>
-        Next up: sign in, then create or join your apartment.
-      </Text>
     </View>
   );
 }
@@ -165,11 +158,6 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: '700',
     lineHeight: 40,
-  },
-  subtitle: {
-    fontSize: 16,
-    lineHeight: 24,
-    marginBottom: 12,
   },
   card: {
     borderRadius: 16,
@@ -216,10 +204,5 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 15,
     fontWeight: '700',
-  },
-  hint: {
-    fontSize: 13,
-    lineHeight: 20,
-    marginTop: 8,
   },
 });
