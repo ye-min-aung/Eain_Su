@@ -175,8 +175,8 @@ erDiagram
 ### electricity_status_history
 
 - Append-only: no `updated_at`, no update or delete endpoints.
-- Current status is the row with the greatest `changed_at` for the apartment.
-- Index: `(apartment_id, changed_at DESC)`.
+- Current status is the row with the greatest `changed_at` for the apartment, using `id` to break ties.
+- Index: `(apartment_id, changed_at, id)` for reverse chronological history and `changed_by_id` for the user foreign key.
 - Restrict `changed_by_id` deletion so history keeps its author.
 
 ### device_tokens

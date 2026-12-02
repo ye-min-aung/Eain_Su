@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. Health, authentication, current-user, apartment, membership, task, and expense endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
+Status: **Phase 1 backend implemented**. Mobile implementation and subsequent phases are tracked in `TASKS.md`.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`
@@ -749,7 +749,7 @@ paths:
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: Current status plus a page of history.
+          description: Current status plus a page of history. The current status is independent of the history cursor.
           content:
             application/json:
               schema:

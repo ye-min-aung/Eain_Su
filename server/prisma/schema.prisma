@@ -33,6 +33,7 @@ model User {
   paidExpenses      Expense[]         @relation("ExpensePayer")
   recordedExpenses  Expense[]         @relation("ExpenseCreator")
   expenseShares     ExpenseShare[]
+  electricityChanges ElectricityStatusHistory[]
 
   @@map("users")
 }
@@ -71,6 +72,7 @@ model Apartment {
   members   ApartmentMember[]
   tasks     Task[]
   expenses  Expense[]
+  electricityHistory ElectricityStatusHistory[]
 
   @@index([createdById])
   @@map("apartments")
@@ -171,4 +173,25 @@ model ExpenseShare {
   @@index([apartmentId, userId])
   @@index([userId])
   @@map("expense_shares")
+}
+
+enum ElectricityStatus {
+  online
+  offline
+}
+
+model ElectricityStatusHistory {
+  id          String            @id @default(cuid())
+  apartmentId String            @map("apartment_id")
+  status      ElectricityStatus
+  note        String?           @db.VarChar(500)
+  changedById String            @map("changed_by_id")
+  changedAt   DateTime          @default(now()) @map("changed_at")
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  changedBy User      @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([apartmentId, changedAt, id], map: "electricity_history_apartment_time_idx")
+  @@index([changedById], map: "electricity_history_changed_by_idx")
+  @@map("electricity_status_history")
 }
