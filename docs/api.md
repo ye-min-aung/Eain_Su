@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. Only `GET /health` is implemented today; every other operation below is the agreed contract and is implemented task by task in `TASKS.md`. If a shape changes, update this file and the mobile client in the same commit.
+Status: **draft for Phase 1**. `GET /health` and `POST /api/v1/auth/register` are implemented. Remaining operations are tracked in `TASKS.md`. If a shape changes, update this file and the mobile client in the same commit.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`
@@ -72,8 +72,9 @@ Error:
 | 409 | `EMAIL_TAKEN` | Registration email already exists |
 | 409 | `ALREADY_MEMBER` | User already belongs to the apartment |
 | 409 | `LAST_ADMIN` | Action would leave the apartment without an admin |
+| 413 | `PAYLOAD_TOO_LARGE` | Request body exceeds the route's size limit |
 | 429 | `RATE_LIMITED` | Auth rate limit exceeded; honor `Retry-After` |
-| 500 | `INTERNAL_ERROR` | Unexpected failure; details are logged, not returned |
+| 500 | `INTERNAL_ERROR` | Unexpected failure; the server logs the error type |
 
 Validation always returns `400` (not `422`). `404` is used instead of `403` when revealing an apartment's existence would leak data.
 
@@ -172,7 +173,7 @@ paths:
       tags: [Auth]
       operationId: register
       summary: Create an account
-      description: Creates the user but does not issue tokens. The client logs in next.
+      description: Creates the user. Token issuance takes place during login. Limited to 10 requests per client IP per 15 minutes and an 8 KiB JSON body.
       security: []
       requestBody:
         required: true
@@ -199,6 +200,12 @@ paths:
                 error:
                   code: EMAIL_TAKEN
                   message: Email is already registered
+        '413':
+          description: Request body exceeds 8 KiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '429':
           $ref: '#/components/responses/RateLimited'
 
@@ -968,6 +975,7 @@ components:
         email:
           type: string
           format: email
+          maxLength: 255
         password:
           type: string
           minLength: 8

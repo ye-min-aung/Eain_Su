@@ -20,18 +20,29 @@ export function errorHandler(
     return;
   }
 
-  if (error instanceof ZodError) {
+  const isInvalidJson =
+    error instanceof SyntaxError && 'type' in error && error.type === 'entity.parse.failed';
+
+  if (error instanceof ZodError || isInvalidJson) {
     response.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
         message: 'Invalid request data',
-        details: error.issues,
+        details: error instanceof ZodError ? error.issues : [],
       },
     });
     return;
   }
 
-  console.error(error);
+  if (error instanceof Error && 'type' in error && error.type === 'entity.too.large') {
+    response.status(413).json({
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
+    });
+    return;
+  }
+
+  // Parser and Prisma errors can contain request data or connection details.
+  console.error('Unhandled request error', error instanceof Error ? error.name : typeof error);
   response.status(500).json({
     error: {
       code: 'INTERNAL_ERROR',

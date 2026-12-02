@@ -24,4 +24,9 @@ function createAdapter(): PrismaMariaDb {
   });
 }
 
-export const prisma = new PrismaClient({ adapter: createAdapter() });
+let prisma: PrismaClient | undefined;
+
+export function getPrisma(): PrismaClient {
+  prisma ??= new PrismaClient({ adapter: createAdapter() });
+  return prisma;
+}

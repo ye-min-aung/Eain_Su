@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { prisma } from '../src/db/client.js';
+import { getPrisma } from '../src/db/client.js';
 
 describe('database client', () => {
   it('constructs the Prisma client with the MariaDB adapter', async () => {
-    expect(prisma).toBeDefined();
+    const prisma = getPrisma();
+    expect(getPrisma()).toBe(prisma);
     await prisma.$disconnect();
   });
 });

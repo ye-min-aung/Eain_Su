@@ -201,7 +201,7 @@ The full contract, including request/response schemas, is in [api.md](api.md).
 - Secrets live in environment variables, never in git; `.env` is ignored.
 - JWT secrets must be at least 32 random bytes. Access and refresh secrets are separate.
 - Refresh tokens are hashed at rest and rotated.
-- Auth endpoints will be rate limited per IP (`express-rate-limit`) to blunt password guessing.
+- Registration is limited to 10 requests per client IP per 15 minutes using an in-process store. Behind a trusted reverse proxy, set `TRUST_PROXY_HOPS` to the verified number of proxy hops. The default of `0` uses the direct socket address.
 - Prisma parameterizes queries; raw SQL is avoided.
 - Logs must not contain passwords, tokens, or full email addresses.
 - Cloudinary uploads use short-lived signatures; the API never proxies image bytes.

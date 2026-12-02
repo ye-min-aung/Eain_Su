@@ -52,6 +52,7 @@ CLOUDINARY_URL=
 | `JWT_ACCESS_SECRET` | Task 1.2 | At least 32 random bytes; different from the refresh secret |
 | `JWT_REFRESH_SECRET` | Task 1.2 | At least 32 random bytes |
 | `CORS_ORIGIN` | Task 1.2 | `*` for the native demo; exact web origin otherwise |
+| `TRUST_PROXY_HOPS` | Task 1.1 | Verify the trusted proxy path before setting this value so registration limits apply per client IP. The default is `0` for direct connections. |
 | `CRON_SECRET` | Task 2.1 | Sent as `x-cron-secret` by cron-job.org |
 | `FIREBASE_*` | Task 2.3 | Firebase Admin service account |
 | `CLOUDINARY_URL` | Task 2.4 | Signed receipt uploads |
@@ -167,6 +168,7 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 
 - [ ] `render.yaml` Blueprint applied and the latest deploy is live.
 - [ ] `/health` returns 200 over HTTPS after a cold start.
+- [ ] Registration limits distinguish clients behind the deployed proxy and ignore caller-supplied forwarding addresses.
 - [ ] A database-backed request succeeds. `/health` checks only the API process.
 - [ ] `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are present, different, and at least 32 bytes.
 - [ ] `CORS_ORIGIN` is intentionally `*` (native demo) or an exact web origin.

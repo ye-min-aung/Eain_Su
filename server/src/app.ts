@@ -5,12 +5,14 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
+import { createAuthRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 
 export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.use(helmet());
   app.use(
     cors({
@@ -20,8 +22,8 @@ export function createApp() {
           : env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
     }),
   );
+  app.use('/api/v1/auth', createAuthRouter());
   app.use(express.json({ limit: '1mb' }));
-
   app.use('/health', healthRouter);
 
   app.use(notFound);

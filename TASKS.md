@@ -29,7 +29,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 ## Phase 1 — MVP Backend
 
-- [ ] **1.1 Registration** — email/password validation, Argon2id hashing, duplicate handling, tests.
+- [x] **1.1 Registration** — email/password validation, Argon2id hashing, duplicate handling, tests.
   Commit: `feat(auth): add email registration`
 - [ ] **1.2 Login and tokens** — access JWT, hashed rotating refresh token, logout, tests.
   Commit: `feat(auth): add login, refresh, and logout`
