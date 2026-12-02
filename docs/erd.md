@@ -149,9 +149,9 @@ erDiagram
 
 ### tasks
 
-- `apartment_id` scopes every query; `assigned_to_id` must reference a member of the same apartment (service rule).
+- `apartment_id` scopes every query. A task assignee must belong to the apartment. Membership removal clears that member's assignments in the same transaction.
 - `status = completed` requires `completed_at`; reverting to `pending` clears it.
-- Indexes: `(apartment_id, status)`, `(apartment_id, due_at)`, `assigned_to_id`.
+- Indexes: `(apartment_id, status)`, `(apartment_id, due_at, created_at, id)`, `(assigned_to_id, apartment_id)`, and `created_by_id`.
 - Deleting an apartment cascades tasks; deleting a user is restricted while they created tasks.
 
 ### expenses

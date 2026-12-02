@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. Health, authentication, current-user, apartment, and membership endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
+Status: **draft for Phase 1**. Health, authentication, current-user, apartment, membership, and task endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`
@@ -524,7 +524,7 @@ paths:
             default: false
       responses:
         '200':
-          description: Tasks ordered by due date, then creation date.
+          description: Tasks ordered by due date, with undated tasks last, then by creation date.
           content:
             application/json:
               schema:

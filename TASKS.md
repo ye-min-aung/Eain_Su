@@ -39,7 +39,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(apartments): add apartments and invite codes`
 - [x] **1.5 Members** — join by invite, list, change role, remove member, last-admin guard, tests.
   Commit: `feat(members): add membership and role management`
-- [ ] **1.6 Tasks** — CRUD, assignment, completion status, apartment scoping, tests.
+- [x] **1.6 Tasks** — CRUD, assignment, completion status, apartment scoping, tests.
   Commit: `feat(tasks): add task management`
 - [ ] **1.7 Expenses** — one ledger for utility bills and ad-hoc costs, equal/custom shares, balances, tests.
   Commit: `feat(expenses): add shared expense ledger`

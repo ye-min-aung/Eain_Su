@@ -73,6 +73,7 @@ export function removeMember(apartmentId: string, actorId: string, userId: strin
     await requireApartmentRole(transaction, apartmentId, actorId, actorId === userId ? undefined : ['admin']);
     const member = await findMember(transaction, apartmentId, userId);
     if (member.role === 'admin') await ensureAnotherAdmin(transaction, apartmentId, userId);
+    await transaction.task.updateMany({ where: { apartmentId, assignedToId: userId }, data: { assignedToId: null } });
     await transaction.apartmentMember.delete({ where: { id: member.id } });
   });
 }

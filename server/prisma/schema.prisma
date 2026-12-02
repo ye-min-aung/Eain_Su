@@ -28,6 +28,8 @@ model User {
   memberships       ApartmentMember[]
   createdApartments Apartment[]       @relation("ApartmentCreator")
   refreshTokens     RefreshToken[]
+  createdTasks      Task[]            @relation("TaskCreator")
+  assignedTasks     Task[]            @relation("TaskAssignee")
 
   @@map("users")
 }
@@ -64,6 +66,7 @@ model Apartment {
 
   createdBy User              @relation("ApartmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
   members   ApartmentMember[]
+  tasks     Task[]
 
   @@index([createdById])
   @@map("apartments")
@@ -83,4 +86,33 @@ model ApartmentMember {
   @@index([apartmentId, role])
   @@index([userId, joinedAt, id])
   @@map("apartment_members")
+}
+
+enum TaskStatus {
+  pending
+  completed
+}
+
+model Task {
+  id            String     @id @default(cuid())
+  apartmentId   String     @map("apartment_id")
+  title         String     @db.VarChar(160)
+  description   String?    @db.Text
+  assignedToId  String?    @map("assigned_to_id")
+  createdById   String     @map("created_by_id")
+  status        TaskStatus @default(pending)
+  dueAt         DateTime?  @map("due_at")
+  completedAt   DateTime?  @map("completed_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  apartment  Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  assignedTo User?     @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  User      @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([apartmentId, dueAt, createdAt, id])
+  @@index([apartmentId, status])
+  @@index([assignedToId, apartmentId])
+  @@index([createdById])
+  @@map("tasks")
 }
