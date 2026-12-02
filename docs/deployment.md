@@ -2,6 +2,8 @@
 
 Target: **$0/month, no credit card, Android only**.
 
+Use this stack for a pilot. Render Free sleeps when idle and does not provide an uptime guarantee for a public production launch. See [Render Free limits](https://render.com/docs/free).
+
 ## Stack
 
 | Piece | Service | Free limit |
@@ -63,7 +65,7 @@ Firebase private keys contain newlines. Store the service-account JSON base64-en
 ## 1. Database: TiDB Cloud Starter
 
 1. Create a Starter instance and copy the MySQL connection string.
-2. Append `?sslaccept=strict` (required for TiDB Cloud public endpoints) and `connection_limit=5`.
+2. Include `sslaccept=strict` and `connection_limit=5` in the connection URL. For the Prisma migration CLI, use the CA certificate provided by TiDB and add a URL-encoded `sslcert` path to the local or CI connection URL. The running API uses Node's trusted CA store. See [TiDB's Prisma TLS instructions](https://docs.pingcap.com/developer/dev-guide-sample-application-nodejs-prisma/).
 3. Keep Prisma's datasource at `provider = "mysql"`.
 4. Run migrations against the production database from your machine or a GitHub Action before the first deploy. See [section 8](#8-migration-runbook).
 
@@ -78,6 +80,8 @@ TiDB Starter scales to zero when idle, so the first query after inactivity can b
 ### Blueprint (recommended)
 
 `render.yaml` at the repo root is the source of truth for the service: free plan, Singapore region (closest to Myanmar), `server` root directory, build/start commands, health check, and generated JWT secrets.
+
+Automatic deploys are disabled. For each release, use the same Git commit to run `db:deploy` and trigger **Manual Deploy → Deploy a specific commit** in Render. Have the database migrated before applying the Blueprint for the first time.
 
 1. Push the repository to GitHub. Private repositories work.
 2. In Render, choose **New → Blueprint** and connect the repository.
@@ -95,8 +99,8 @@ If Singapore is unavailable for the free plan, change `region` in `render.yaml` 
 3. Build command: `npm ci --include=dev && npm run build`.
 4. Start command: `npm start`.
 5. Health check path: `/health`.
-6. Add the environment variables above.
-7. Deploy and verify `https://<service>.onrender.com/health`.
+6. Add the environment variables above and set **Auto-Deploy** to **Off**.
+7. Apply migrations, deploy the matching commit, and verify `https://<service>.onrender.com/health`.
 
 ### Build notes
 
@@ -116,22 +120,16 @@ Free-plan constraints:
 
 ## 3. Mobile: Android APK
 
-1. Set the API URL at build time:
+1. Sign in to Expo with `npx.cmd eas-cli login` and link the app to the intended Expo project with `npx.cmd eas-cli init`. Run both commands from `mobile/`.
+2. From `mobile/`, set the API origin in the EAS `preview` environment and build the APK. Replace `YOUR_SERVICE` with the actual Render hostname prefix.
 
-   ```bash
-   EXPO_PUBLIC_API_URL=https://<service>.onrender.com
+   ```powershell
+   npx.cmd eas-cli env:set --name EXPO_PUBLIC_API_URL --value https://YOUR_SERVICE.onrender.com --environment preview --visibility plaintext
+   npx.cmd eas-cli build --platform android --profile preview
    ```
 
-   This is the API origin only. The health check is `GET /health`; versioned routes such as `/api/v1/auth/login` are added later.
-
-2. Configure an EAS `preview` profile with `"android": { "buildType": "apk" }`. The default production build is an AAB for Google Play.
-3. Build and distribute:
-
-   ```bash
-   npx eas-cli build -p android --profile preview
-   ```
-
-4. Share the build link or APK directly. No Google Play ($25) or Apple Developer ($99) account is needed.
+   `mobile/eas.json` selects the `preview` environment and produces an APK for direct installation. `EXPO_PUBLIC_API_URL` is the origin only, without `/health` or `/api/v1`.
+3. Install the APK on a physical Android device and verify that Settings shows the intended API URL and the home screen connects. Share the APK or its internal distribution link after verification.
 
 Expo Go is fine for JS-only development, but it cannot load React Native Firebase. Native push requires an EAS development build.
 
@@ -160,7 +158,7 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 ### Database
 
 - [ ] TiDB Cloud Starter created in Singapore (or the closest region to the API).
-- [ ] `DATABASE_URL` ends with `?sslaccept=strict&connection_limit=5`.
+- [ ] The runtime and migration `DATABASE_URL` values both use `sslaccept=strict`.
 - [ ] `npm run db:deploy` succeeds from local or CI before the first deploy.
 - [ ] `npx prisma migrate status` reports "Database schema is up to date".
 - [ ] A `mysqldump` export exists; free TiDB has no guaranteed backups.
@@ -169,6 +167,7 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 
 - [ ] `render.yaml` Blueprint applied and the latest deploy is live.
 - [ ] `/health` returns 200 over HTTPS after a cold start.
+- [ ] A database-backed request succeeds. `/health` checks only the API process.
 - [ ] `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are present, different, and at least 32 bytes.
 - [ ] `CORS_ORIGIN` is intentionally `*` (native demo) or an exact web origin.
 - [ ] `PORT` is not set manually; Render injects it.
@@ -180,6 +179,8 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 - [ ] Cold-start check: health card turns online after a retry.
 - [ ] Register → login → kill app → refresh → logout works against production.
 - [ ] Duplicate email and wrong password return safe errors.
+- [ ] Two separate accounts can create and join an apartment, update a chore, split a bill, and record electricity status.
+- [ ] An account outside the apartment cannot read or change its records.
 
 ### Phase 2 additions
 
@@ -196,7 +197,7 @@ Production migrations run from a trusted machine or CI. **Never** run `prisma mi
 ### First deploy
 
 1. Create the TiDB Starter instance and copy the connection string.
-2. Add `?sslaccept=strict&connection_limit=5`.
+2. Add `sslaccept=strict`, `connection_limit=5`, and the URL-encoded `sslcert` path for the migration CLI.
 3. Apply the committed migrations with `db:deploy` (below).
 4. Confirm `migrate status`, then deploy the API.
 
@@ -205,7 +206,7 @@ Production migrations run from a trusted machine or CI. **Never** run `prisma mi
 PowerShell:
 
 ```powershell
-$env:DATABASE_URL = "mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5"
+$env:DATABASE_URL = "mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5&sslcert=URL_ENCODED_CA_PATH"
 cd server
 npm.cmd run db:deploy
 npx.cmd prisma migrate status
@@ -215,7 +216,7 @@ Remove-Item Env:DATABASE_URL
 Bash:
 
 ```bash
-export DATABASE_URL="mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5"
+export DATABASE_URL="mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5&sslcert=URL_ENCODED_CA_PATH"
 cd server
 npm run db:deploy
 npx prisma migrate status

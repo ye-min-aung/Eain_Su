@@ -11,11 +11,8 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /health
-    autoDeploy: true
-    buildFilter:
-      paths:
-        - server/**
-        - render.yaml
+    # Run database migrations before manually deploying the corresponding commit.
+    autoDeployTrigger: 'off'
     envVars:
       - key: NODE_VERSION
         value: 22
