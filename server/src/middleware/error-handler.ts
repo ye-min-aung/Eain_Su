@@ -10,6 +10,7 @@ export function errorHandler(
   _next: NextFunction,
 ): void {
   if (error instanceof AppError) {
+    if (error.code === 'UNAUTHORIZED') response.set('WWW-Authenticate', 'Bearer');
     response.status(error.statusCode).json({
       error: {
         code: error.code,

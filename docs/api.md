@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. `GET /health` and the registration, login, refresh, and logout endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
+Status: **draft for Phase 1**. `GET /health`, `GET /api/v1/me`, and the registration, login, refresh, and logout endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`

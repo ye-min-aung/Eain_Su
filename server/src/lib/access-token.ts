@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { SignJWT } from 'jose';
+import { errors, jwtVerify, SignJWT } from 'jose';
 
 import { env } from '../config/env.js';
 
 export const accessTokenLifetime = 15 * 60;
+const issuer = 'eainsu-api';
+const audience = 'eainsu-app';
 
 export function accessTokenKey(): Uint8Array {
   if (!env.JWT_ACCESS_SECRET) {
@@ -18,11 +20,26 @@ export function issueAccessToken(userId: string): Promise<string> {
 
   return new SignJWT({ type: 'access' })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
-    .setIssuer('eainsu-api')
-    .setAudience('eainsu-app')
+    .setIssuer(issuer)
+    .setAudience(audience)
     .setSubject(userId)
     .setJti(randomUUID())
     .setIssuedAt(now)
     .setExpirationTime(now + accessTokenLifetime)
     .sign(accessTokenKey());
+}
+
+export async function readAccessToken(token: string): Promise<string | null> {
+  const key = accessTokenKey();
+  try {
+    const { payload } = await jwtVerify(token, key, {
+      algorithms: ['HS256'], issuer, audience, typ: 'JWT',
+      requiredClaims: ['sub', 'iat', 'exp', 'jti'],
+      maxTokenAge: accessTokenLifetime,
+    });
+    return payload.type === 'access' && payload.sub ? payload.sub : null;
+  } catch (error) {
+    if (error instanceof errors.JOSEError) return null;
+    throw error;
+  }
 }
