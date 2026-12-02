@@ -1,208 +1,107 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
 
-import { Text, useThemeColor } from '@/components/Themed';
-import { apiBaseUrl, getHealth, type HealthResponse } from '@/lib/api';
-
-type HealthState =
-  | { kind: 'loading' }
-  | { kind: 'ok'; data: HealthResponse }
-  | { kind: 'error'; message: string };
-
-const REQUEST_TIMEOUT_MS = 8000;
-
-function describeError(error: unknown): string {
-  if (error instanceof Error && error.name === 'AbortError') {
-    return 'The API did not respond in time.';
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return 'Could not reach the API.';
-}
-
-function ApiStatusCard({ onRetry }: { onRetry: () => void }) {
-  const [state, setState] = useState<HealthState>({ kind: 'loading' });
-
-  const border = useThemeColor({}, 'border');
-  const card = useThemeColor({}, 'card');
-  const muted = useThemeColor({}, 'textMuted');
-  const tint = useThemeColor({}, 'tint');
-
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-    getHealth(controller.signal)
-      .then((data) => {
-        if (active) {
-          setState({ kind: 'ok', data });
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setState({ kind: 'error', message: describeError(error) });
-        }
-      })
-      .finally(() => clearTimeout(timeout));
-
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, []);
-
-  return (
-    <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-      <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>API status</Text>
-        {state.kind === 'loading' ? (
-          <ActivityIndicator color={tint} size="small" />
-        ) : (
-          <View
-            style={[
-              styles.badge,
-              { backgroundColor: state.kind === 'ok' ? '#dcfce7' : '#fee2e2' },
-            ]}
-          >
-            <Text
-              style={[
-                styles.badgeText,
-                { color: state.kind === 'ok' ? '#166534' : '#991b1b' },
-              ]}
-            >
-              {state.kind === 'ok' ? 'Online' : 'Offline'}
-            </Text>
-          </View>
-        )}
-      </View>
-
-      {state.kind === 'loading' && (
-        <Text style={[styles.row, { color: muted }]}>Checking the server...</Text>
-      )}
-
-      {state.kind === 'ok' && (
-        <>
-          <Text style={styles.row}>Service: {state.data.service}</Text>
-          <Text style={styles.row}>Uptime: {state.data.uptime}s</Text>
-          <Text style={styles.row}>
-            Checked: {new Date(state.data.timestamp).toLocaleTimeString()}
-          </Text>
-        </>
-      )}
-
-      {state.kind === 'error' && (
-        <>
-          <Text style={[styles.row, styles.error]}>{state.message}</Text>
-          <Text style={[styles.row, { color: muted }]}>
-            Is the API running on your machine?
-          </Text>
-        </>
-      )}
-
-      <Text style={[styles.endpoint, { color: muted }]} numberOfLines={1}>
-        {apiBaseUrl}/health
-      </Text>
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={onRetry}
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: tint, opacity: pressed ? 0.8 : 1 },
-        ]}
-      >
-        <Text style={styles.buttonText}>Check again</Text>
-      </Pressable>
-    </View>
-  );
-}
+import { Text } from '@/components/Themed';
+import { Button, ErrorMessage, Field, Heading, Page, Panel, Subtitle } from '@/components/ui';
+import { useApartments } from '@/lib/apartments';
+import { useAuth } from '@/lib/auth';
+import { apartmentPath, type Apartment, type Collection, type ElectricitySnapshot, type Member, type Membership } from '@/lib/domain';
+import { useResource } from '@/lib/use-resource';
 
 export default function HomeScreen() {
-  const [attempt, setAttempt] = useState(0);
+  const { request } = useAuth();
+  const { memberships, selected, select, loading, error, reload } = useApartments();
+  const [form, setForm] = useState<'create' | 'join' | null>(null);
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [code, setCode] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const busy = useRef(false);
+  const id = selected?.apartment.id;
 
-  const background = useThemeColor({}, 'background');
-  const tint = useThemeColor({}, 'tint');
+  const loadSummary = useCallback(async () => {
+    if (!id) return null;
+    const base = apartmentPath(id);
+    const [members, electricity] = await Promise.all([
+      request<Collection<Member>>(`${base}/members`),
+      request<ElectricitySnapshot>(`${base}/electricity?limit=1`),
+    ]);
+    return { members: members.items, current: electricity.current };
+  }, [id, request]);
+  const summary = useResource(id ?? null, loadSummary);
+
+  async function submit() {
+    if (!form || busy.current) return;
+    busy.current = true;
+    setSaving(true);
+    setSubmitError(null);
+    try {
+      const apartment = form === 'create'
+        ? await request<Apartment>('/api/v1/apartments', { method: 'POST', body: { name: name.trim(), address: address.trim() || null } })
+        : (await request<Membership>('/api/v1/apartments/join', { method: 'POST', body: { inviteCode: code.trim() } })).apartment;
+      select(apartment.id);
+      setForm(null);
+      setName('');
+      setAddress('');
+      setCode('');
+      await reload();
+    } catch (failure) {
+      setSubmitError(failure instanceof Error ? failure.message : 'Try again.');
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  }
+
+  function changeForm(next: typeof form) {
+    setSubmitError(null);
+    setForm(next);
+  }
 
   return (
-    <View style={[styles.container, { backgroundColor: background }]}>
-      <Text style={[styles.eyebrow, { color: tint }]}>EAIN SU</Text>
-      <Text style={styles.title}>Your apartment, in sync.</Text>
-
-      <ApiStatusCard
-        key={attempt}
-        onRetry={() => setAttempt((value) => value + 1)}
-      />
-
-    </View>
+    <Page refreshing={loading || summary.loading} onRefresh={() => { void Promise.all([reload(), summary.reload()]); }}>
+      <Heading>{selected?.apartment.name ?? 'Your apartments'}</Heading>
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {selected && (
+        <Panel>
+          {selected.apartment.address && <Subtitle>{selected.apartment.address}</Subtitle>}
+          <Text>Your role · {selected.role}</Text>
+          <Text selectable>Invite code · {selected.apartment.inviteCode}</Text>
+          {summary.data && <>
+            <Text>Members · {summary.data.members.length}</Text>
+            <Text>Power · {summary.data.current?.status ?? 'No status recorded'}</Text>
+          </>}
+          {summary.error && <ErrorMessage>{summary.error}</ErrorMessage>}
+        </Panel>
+      )}
+      {memberships.length > 1 && (
+        <Panel>
+          <Text>Switch apartment</Text>
+          {memberships.map(({ apartment }) => (
+            <Button key={apartment.id} secondary={apartment.id !== id} label={apartment.name}
+              disabled={apartment.id === id} onPress={() => select(apartment.id)} />
+          ))}
+        </Panel>
+      )}
+      {form ? (
+        <Panel>
+          {form === 'create' ? <>
+            <Field label="Apartment name" value={name} onChangeText={setName} maxLength={120} editable={!saving} />
+            <Field label="Address (optional)" value={address} onChangeText={setAddress} maxLength={255} editable={!saving} />
+          </> : (
+            <Field label="Invite code" value={code} onChangeText={setCode} maxLength={8} autoCapitalize="characters" autoCorrect={false} editable={!saving} />
+          )}
+          {submitError && <ErrorMessage>{submitError}</ErrorMessage>}
+          <Button label={saving ? 'Saving…' : form === 'create' ? 'Create apartment' : 'Join apartment'}
+            disabled={saving || (form === 'create' ? !name.trim() : code.trim().length !== 8)} onPress={() => { void submit(); }} />
+          <Button label="Cancel" secondary disabled={saving} onPress={() => changeForm(null)} />
+        </Panel>
+      ) : (
+        <Panel>
+          <Button label="Create an apartment" onPress={() => changeForm('create')} disabled={saving} />
+          <Button label="Join with an invite code" secondary onPress={() => changeForm('join')} disabled={saving} />
+        </Panel>
+      )}
+    </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 88,
-    gap: 12,
-  },
-  eyebrow: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 2,
-  },
-  title: {
-    fontSize: 34,
-    fontWeight: '700',
-    lineHeight: 40,
-  },
-  card: {
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 10,
-    padding: 20,
-  },
-  cardHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  badge: {
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  row: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  error: {
-    color: '#b91c1c',
-  },
-  endpoint: {
-    fontSize: 12,
-    marginTop: 4,
-  },
-  button: {
-    alignItems: 'center',
-    borderRadius: 10,
-    marginTop: 8,
-    paddingVertical: 12,
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-});

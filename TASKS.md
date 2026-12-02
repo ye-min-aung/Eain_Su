@@ -50,7 +50,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 - [x] **1.9 Auth flow** — register/login screens, SecureStore refresh token, automatic refresh, sign-out.
   Commit: `feat(mobile): add authentication flow`
-- [ ] **1.10 Apartment dashboard** — create/join apartment, member summary, current electricity status.
+- [x] **1.10 Apartment dashboard** — create/join apartment, member summary, current electricity status.
   Commit: `feat(mobile): add apartment dashboard`
 - [ ] **1.11 Tasks screen** — list, assign, complete, pull-to-refresh.
   Commit: `feat(mobile): add tasks screen`

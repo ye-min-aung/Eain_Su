@@ -3,11 +3,13 @@ import { SymbolView } from 'expo-symbols';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { ApartmentProvider } from '@/lib/apartments';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
 
   return (
+    <ApartmentProvider>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -46,5 +48,6 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    </ApartmentProvider>
   );
 }
