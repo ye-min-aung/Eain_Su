@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. Health, authentication, current-user, and apartment create/list/detail/invite rotation endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
+Status: **draft for Phase 1**. Health, authentication, current-user, apartment, and membership endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`
@@ -355,6 +355,7 @@ paths:
       tags: [Apartments]
       operationId: joinApartment
       summary: Join an apartment with an invite code
+      description: Limited to 10 attempts per client IP per 15 minutes.
       requestBody:
         required: true
         content:

@@ -135,6 +135,7 @@ erDiagram
 
 - `UNIQUE(apartment_id, user_id)` — one membership per user per apartment.
 - Index: `(user_id, joined_at, id)` for stable newest-first membership and apartment queries.
+- Index: `(apartment_id, role)` for finding another admin during a role change or departure.
 - `role` is the only authorization source; it is never copied into a JWT.
 - Service-level invariant: at least one `admin` remains at all times.
 

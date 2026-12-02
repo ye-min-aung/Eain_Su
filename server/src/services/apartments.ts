@@ -5,6 +5,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { apartmentNotFound, memberApartmentFields, requireApartmentRole, withApartmentWrite } from './membership-access.js';
 
 const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export const inviteCodePattern = new RegExp(`^[${alphabet}]{8}$`);
 
 function generateInviteCode(previous?: string): string {
   let code: string;

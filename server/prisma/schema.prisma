@@ -80,6 +80,7 @@ model ApartmentMember {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([apartmentId, userId])
+  @@index([apartmentId, role])
   @@index([userId, joinedAt, id])
   @@map("apartment_members")
 }

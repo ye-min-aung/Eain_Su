@@ -1,8 +1,7 @@
 import { json, Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 
-import { AppError } from '../lib/app-error.js';
+import { limitRequests } from '../middleware/rate-limit.js';
 import { loginUser, logoutUser, registerUser, rotateRefreshToken } from '../services/auth.js';
 
 const credentialFields = {
@@ -24,18 +23,6 @@ const registrationInput = z.strictObject({
   locale: z.enum(['en', 'my']).default('en'),
 });
 
-function authRateLimit(limit: number, windowMs: number) {
-  return rateLimit({
-    windowMs,
-    limit,
-    legacyHeaders: false,
-    standardHeaders: 'draft-8',
-    handler: (_request, _response, next) => {
-      next(new AppError(429, 'RATE_LIMITED', 'Too many attempts, try again later'));
-    },
-  });
-}
-
 export function createAuthRouter(): Router {
   const router = Router();
   const parseBody = json({ limit: '8kb' });
@@ -46,17 +33,17 @@ export function createAuthRouter(): Router {
     next();
   });
 
-  router.post('/register', authRateLimit(10, fifteenMinutes), parseBody, async (request, response) => {
+  router.post('/register', limitRequests(10, fifteenMinutes), parseBody, async (request, response) => {
     const user = await registerUser(registrationInput.parse(request.body));
     response.status(201).json(user);
   });
 
-  router.post('/login', authRateLimit(10, fifteenMinutes), parseBody, async (request, response) => {
+  router.post('/login', limitRequests(10, fifteenMinutes), parseBody, async (request, response) => {
     const { email, password } = loginInput.parse(request.body);
     response.json(await loginUser(email, password, request.get('User-Agent')));
   });
 
-  router.post('/refresh', authRateLimit(60, 60 * 1000), parseBody, async (request, response) => {
+  router.post('/refresh', limitRequests(60, 60 * 1000), parseBody, async (request, response) => {
     const { refreshToken } = refreshInput.parse(request.body);
     response.json(await rotateRefreshToken(refreshToken, request.get('User-Agent')));
   });
