@@ -35,7 +35,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(auth): add login, refresh, and logout`
 - [x] **1.3 Auth middleware** — bearer auth, `GET /me`, role helpers, tests.
   Commit: `feat(auth): protect routes and expose current user`
-- [ ] **1.4 Apartments** — create/list/get apartment, rotatable invite code, admin ownership, tests.
+- [x] **1.4 Apartments** — create/list/get apartment, rotatable invite code, admin ownership, tests.
   Commit: `feat(apartments): add apartments and invite codes`
 - [ ] **1.5 Members** — join by invite, list, change role, remove member, last-admin guard, tests.
   Commit: `feat(members): add membership and role management`
