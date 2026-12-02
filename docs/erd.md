@@ -141,10 +141,10 @@ erDiagram
 ### refresh_tokens
 
 - `token_hash` unique — SHA-256 of the opaque token, never the token itself.
-- `family_id` groups a rotation chain for reuse detection.
-- `replaced_by_token_id` is a nullable self-reference; `ON DELETE SET NULL`.
-- Indexes: `user_id`, `family_id`, `expires_at` for cleanup.
-- Expired and revoked rows can be deleted by a maintenance job after 30 days.
+- `family_id` is the ID of the original row, which locks updates to that session. Every token in the family shares its original expiry.
+- `replaced_by_token_id` is a unique, nullable self-reference with `ON DELETE SET NULL`.
+- Indexes: `user_id`, `(family_id, revoked_at)` for family revocation, and `expires_at` for cleanup.
+- A maintenance job can delete expired families. Retain every row in a family until its expiry so replay detection and locking keep working.
 
 ### tasks
 

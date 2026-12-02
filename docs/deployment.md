@@ -35,7 +35,6 @@ Set these in the Render dashboard, never in git:
 # Phase 0-1
 DATABASE_URL=mysql://USER:PASSWORD@HOST:4000/DATABASE?sslaccept=strict&connection_limit=5
 JWT_ACCESS_SECRET=
-JWT_REFRESH_SECRET=
 CORS_ORIGIN=*
 
 # Phase 2
@@ -49,8 +48,7 @@ CLOUDINARY_URL=
 | Variable | Required from | Notes |
 |---|---|---|
 | `DATABASE_URL` | Task 0.4 | TiDB connection string; keep `?sslaccept=strict` |
-| `JWT_ACCESS_SECRET` | Task 1.2 | At least 32 random bytes; different from the refresh secret |
-| `JWT_REFRESH_SECRET` | Task 1.2 | At least 32 random bytes |
+| `JWT_ACCESS_SECRET` | Task 1.2 | At least 32 random bytes to sign access JWTs |
 | `CORS_ORIGIN` | Task 1.2 | `*` for the native demo; exact web origin otherwise |
 | `TRUST_PROXY_HOPS` | Task 1.1 | Verify the trusted proxy path before setting this value so registration limits apply per client IP. The default is `0` for direct connections. |
 | `CRON_SECRET` | Task 2.1 | Sent as `x-cron-secret` by cron-job.org |
@@ -59,7 +57,7 @@ CLOUDINARY_URL=
 
 Render injects `PORT`; do not set it. The server binds `0.0.0.0` and reads `process.env.PORT`.
 
-`render.yaml` generates both JWT secrets with `generateValue: true`, so they exist before Task 1.2. If you prefer your own, replace them in the dashboard. Rotating either secret invalidates every existing access/refresh token.
+`render.yaml` generates `JWT_ACCESS_SECRET`. Rotating it invalidates existing access JWTs. Active refresh sessions can still obtain new access JWTs.
 
 Firebase private keys contain newlines. Store the service-account JSON base64-encoded and decode it at startup, or replace newlines with `\n` and normalize them in code.
 
@@ -87,7 +85,7 @@ Automatic deploys are disabled. For each release, use the same Git commit to run
 1. Push the repository to GitHub. Private repositories work.
 2. In Render, choose **New → Blueprint** and connect the repository.
 3. Apply the detected `render.yaml`.
-4. Paste `DATABASE_URL` when prompted. Render generates `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.
+4. Paste `DATABASE_URL` when prompted. Render generates `JWT_ACCESS_SECRET`.
 5. Wait for the build, then open `https://<service>.onrender.com/health`. The URL may add a suffix if `eainsu-api` is taken.
 6. If a web client is deployed, replace `CORS_ORIGIN=*` with its exact origin.
 
@@ -170,7 +168,7 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 - [ ] `/health` returns 200 over HTTPS after a cold start.
 - [ ] Registration limits distinguish clients behind the deployed proxy and ignore caller-supplied forwarding addresses.
 - [ ] A database-backed request succeeds. `/health` checks only the API process.
-- [ ] `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are present, different, and at least 32 bytes.
+- [ ] `JWT_ACCESS_SECRET` is present and generated from at least 32 random bytes.
 - [ ] `CORS_ORIGIN` is intentionally `*` (native demo) or an exact web origin.
 - [ ] `PORT` is not set manually; Render injects it.
 - [ ] Render logs contain no secrets, tokens, or Prisma connection errors.

@@ -55,6 +55,8 @@ TiDB Cloud requires `?sslaccept=strict` on `DATABASE_URL`; the adapter maps that
 
 TypeScript is pinned to 5.9 because `typescript-eslint` 8 does not support TypeScript 7 yet.
 
+Login and refresh require `JWT_ACCESS_SECRET`. Generate a development value using the command in `.env.example`. The session integration tests run against a migrated, disposable database when `AUTH_TEST_DATABASE_URL` is set. GitHub Actions provisions that database and applies the committed migrations before running the tests.
+
 ## Deployment
 
 The service deploys to Render from the root `render.yaml` Blueprint. Build and start commands live there; do not configure them manually unless you are using the fallback path in `docs/deployment.md`.

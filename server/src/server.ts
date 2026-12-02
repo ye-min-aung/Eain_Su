@@ -3,6 +3,10 @@ import 'dotenv/config';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 
+if (env.NODE_ENV === 'production' && !env.JWT_ACCESS_SECRET) {
+  throw new Error('JWT_ACCESS_SECRET is required in production');
+}
+
 const app = createApp();
 
 const server = app.listen(env.PORT, '0.0.0.0', () => {

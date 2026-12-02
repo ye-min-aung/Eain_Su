@@ -13,6 +13,23 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      AUTH_TEST_DATABASE_URL: mysql://eainsu:eainsu@127.0.0.1:3306/eainsu
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: eainsu
+          MARIADB_USER: eainsu
+          MARIADB_PASSWORD: eainsu
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: server
@@ -27,4 +44,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run db:deploy
+        env:
+          DATABASE_URL: ${{ env.AUTH_TEST_DATABASE_URL }}
       - run: npm test

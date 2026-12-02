@@ -24,8 +24,6 @@ services:
       # Generated once by Render and kept for the life of the service.
       - key: JWT_ACCESS_SECRET
         generateValue: true
-      - key: JWT_REFRESH_SECRET
-        generateValue: true
       # Native apps do not send an Origin. Restrict this when a web client ships.
       - key: CORS_ORIGIN
         value: '*'

@@ -1,6 +1,6 @@
 # API Contract
 
-Status: **draft for Phase 1**. `GET /health` and `POST /api/v1/auth/register` are implemented. Remaining operations are tracked in `TASKS.md`. If a shape changes, update this file and the mobile client in the same commit.
+Status: **draft for Phase 1**. `GET /health` and the registration, login, refresh, and logout endpoints are implemented. Remaining operations are tracked in `TASKS.md`.
 
 - Base URL (local): `http://localhost:3000`
 - Production: `https://<service>.onrender.com`
@@ -18,10 +18,10 @@ Send the access token on every protected request:
 Authorization: Bearer <accessToken>
 ```
 
-- Access tokens live 15 minutes and are JWTs. Claims: `sub` (user ID), `type: "access"`, `iat`, `exp`.
-- Refresh tokens live 30 days, are opaque, and are stored **only as SHA-256 hashes** in the database.
+- Access tokens are HS256 JWTs that live 15 minutes. Claims include `sub` (user ID), `type: "access"`, `iss: "eainsu-api"`, `aud: "eainsu-app"`, `jti`, `iat`, and `exp`.
+- Refresh tokens are opaque and are stored **only as SHA-256 hashes**. A session expires 30 days after login, including after rotation.
 - `POST /api/v1/auth/refresh` rotates the refresh token. Reusing a revoked token revokes the whole token family and returns `401 INVALID_TOKEN`.
-- Logout takes the refresh token in the body, so an expired access token does not block sign-out. It is idempotent and returns `204`.
+- Logout takes the refresh token in the body and revokes its session. It is idempotent and returns `204`.
 - Roles are never embedded in the JWT; they are read from `apartment_members` per request.
 
 ## Response shapes
@@ -214,6 +214,7 @@ paths:
       tags: [Auth]
       operationId: login
       summary: Log in
+      description: Limited to 10 attempts per client IP per 15 minutes.
       security: []
       requestBody:
         required: true
@@ -248,6 +249,7 @@ paths:
       tags: [Auth]
       operationId: refreshToken
       summary: Rotate the refresh token
+      description: Limited to 60 requests per client IP per minute. Rotation retains the session's original expiry.
       security: []
       requestBody:
         required: true
@@ -265,7 +267,7 @@ paths:
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
-          description: Token expired, revoked, or reused; the whole family is revoked.
+          description: Token expired, revoked, reused, or unknown. Reuse before expiry revokes the whole family.
           content:
             application/json:
               schema:
@@ -282,7 +284,7 @@ paths:
       tags: [Auth]
       operationId: logout
       summary: Revoke a refresh token
-      description: Idempotent. Does not require a valid access token.
+      description: Idempotently revokes the session even if the refresh token rotated while logout was in progress.
       security: []
       requestBody:
         required: true

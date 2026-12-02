@@ -81,12 +81,12 @@ request
 | Token | Lifetime | Storage | Format |
 |---|---|---|---|
 | Access | 15 minutes | Mobile memory only | JWT signed with `JWT_ACCESS_SECRET` |
-| Refresh | 30 days | Expo SecureStore | Opaque 32-byte random value, base64url |
+| Refresh | 30 days from login | Expo SecureStore | Opaque 32-byte random value, base64url |
 
 - The database stores only `sha256(refreshToken)` plus metadata; a database leak must not yield usable refresh tokens.
 - Every refresh **rotates** the token: the old row is marked revoked and linked to the replacement (`replaced_by_token_id`).
-- Tokens share a `family_id`. Presenting an already-revoked token is treated as reuse: the whole family is revoked and the client is signed out.
-- Logout revokes the presented refresh token. It is idempotent and returns `204` even if the token was already invalid.
+- Tokens share a `family_id`, set to the original refresh row's ID. Rotation and revocation serialize on that row. Reuse before expiry revokes the whole family and the client is signed out.
+- Logout revokes the session represented by the refresh token, including a successor created by a concurrent refresh. It is idempotent and returns `204`.
 - The mobile app keeps the access token in memory and the refresh token in SecureStore. A single refresh request is shared when several API calls fail at once; a failed refresh clears the session.
 
 ```mermaid
@@ -111,6 +111,9 @@ sequenceDiagram
 {
   "sub": "user id",
   "type": "access",
+  "iss": "eainsu-api",
+  "aud": "eainsu-app",
+  "jti": "token id",
   "iat": 0,
   "exp": 0
 }
@@ -201,7 +204,7 @@ The full contract, including request/response schemas, is in [api.md](api.md).
 - Secrets live in environment variables, never in git; `.env` is ignored.
 - JWT secrets must be at least 32 random bytes. Access and refresh secrets are separate.
 - Refresh tokens are hashed at rest and rotated.
-- Registration is limited to 10 requests per client IP per 15 minutes using an in-process store. Behind a trusted reverse proxy, set `TRUST_PROXY_HOPS` to the verified number of proxy hops. The default of `0` uses the direct socket address.
+- Registration and login each allow 10 requests per client IP per 15 minutes. Refresh allows 60 per minute. The limits use an in-process store. Behind a trusted reverse proxy, set `TRUST_PROXY_HOPS` to the verified number of proxy hops. The default of `0` uses the direct socket address.
 - Prisma parameterizes queries; raw SQL is avoided.
 - Logs must not contain passwords, tokens, or full email addresses.
 - Cloudinary uploads use short-lived signatures; the API never proxies image bytes.

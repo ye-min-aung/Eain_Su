@@ -6,6 +6,10 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().trim().min(1).default('*'),
   TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
   DATABASE_URL: z.string().min(1).optional(),
+  JWT_ACCESS_SECRET: z.string().refine(
+    (secret) => Buffer.byteLength(secret) >= 32,
+    'JWT_ACCESS_SECRET must contain at least 32 bytes',
+  ).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

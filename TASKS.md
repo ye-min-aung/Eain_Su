@@ -31,7 +31,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 - [x] **1.1 Registration** — email/password validation, Argon2id hashing, duplicate handling, tests.
   Commit: `feat(auth): add email registration`
-- [ ] **1.2 Login and tokens** — access JWT, hashed rotating refresh token, logout, tests.
+- [x] **1.2 Login and tokens** — access JWT, hashed rotating refresh token, logout, tests.
   Commit: `feat(auth): add login, refresh, and logout`
 - [ ] **1.3 Auth middleware** — bearer auth, `GET /me`, role helpers, tests.
   Commit: `feat(auth): protect routes and expose current user`
