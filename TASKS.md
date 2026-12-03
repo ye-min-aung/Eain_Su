@@ -54,7 +54,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(mobile): add apartment dashboard`
 - [x] **1.11 Tasks screen** — list, assign, complete, pull-to-refresh.
   Commit: `feat(mobile): add tasks screen`
-- [ ] **1.12 Expenses screen** — add expense, split preview, balances.
+- [x] **1.12 Expenses screen** — add expense, split preview, balances.
   Commit: `feat(mobile): add expenses screen`
 - [ ] **1.13 Electricity screen** — toggle status, history list.
   Commit: `feat(mobile): add electricity screen`

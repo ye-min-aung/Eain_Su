@@ -44,6 +44,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="expenses"
+        options={{ title: 'Expenses', tabBarIcon: ({ color }) => (
+          <SymbolView name={{ android: 'receipt_long', web: 'receipt_long' }} tintColor={color} size={26} />
+        ) }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
