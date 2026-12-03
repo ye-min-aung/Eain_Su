@@ -40,6 +40,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5312cb0e-2302-47ea-bda4-a0df46c7fad8"
+      }
+    },
+    "owner": "yemin_ung"
   }
 }
