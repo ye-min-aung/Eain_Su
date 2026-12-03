@@ -50,6 +50,12 @@ export default function TabLayout() {
         ) }}
       />
       <Tabs.Screen
+        name="electricity"
+        options={{ title: 'Power', tabBarIcon: ({ color }) => (
+          <SymbolView name={{ android: 'bolt', web: 'bolt' }} tintColor={color} size={26} />
+        ) }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
