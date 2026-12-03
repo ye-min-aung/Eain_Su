@@ -64,6 +64,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 ## Phase 2 — Smart Features
 
 - [ ] **2.1 Reminder jobs** — `CRON_SECRET`-protected endpoint, cron-job.org schedule, tests.
+  The local endpoint queues due-chore reminders. The hosted schedule remains pending.
   Commit: `feat(jobs): add reminder endpoint`
 - [ ] **2.2 Task rotation** — weekly assignment generation, idempotency, tests.
   Commit: `feat(tasks): add weekly rotation`

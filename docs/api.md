@@ -12,6 +12,8 @@ The OpenAPI 3.1 skeleton at the end is the machine-readable source for client wo
 
 ## Authentication
 
+The internal scheduler uses `POST /internal/jobs/reminders` with the `x-cron-secret` header. It returns `{ "queued": number }` for newly queued due-chore reminders or `401` if authentication fails.
+
 Send the access token on every protected request:
 
 ```http

@@ -155,6 +155,10 @@ erDiagram
 - Indexes: `(apartment_id, status)`, `(apartment_id, due_at, created_at, id)`, `(assigned_to_id, apartment_id)`, and `created_by_id`.
 - Deleting an apartment cascades tasks; deleting a user is restricted while they created tasks.
 
+### task_reminders
+
+The `task_reminders` outbox stores tenant-scoped due-chore reminders. A composite foreign key links each reminder to its task. A unique key on apartment, task, recipient, and due time prevents duplicate reminders from overlapping scheduler runs.
+
 ### expenses
 
 - `amount_mmk` is a positive integer number of kyats, never a float.

@@ -8,6 +8,7 @@ import { notFound } from './middleware/not-found.js';
 import { apartmentRouter } from './routes/apartments.js';
 import { createAuthRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
+import { jobsRouter } from './routes/jobs.js';
 import { meRouter } from './routes/me.js';
 
 export function createApp() {
@@ -27,6 +28,7 @@ export function createApp() {
   app.use('/api/v1/auth', createAuthRouter());
   app.use(express.json({ limit: '1mb' }));
   app.use('/health', healthRouter);
+  app.use('/internal/jobs', jobsRouter);
   app.use('/api/v1/me', meRouter);
   app.use('/api/v1/apartments', apartmentRouter);
 

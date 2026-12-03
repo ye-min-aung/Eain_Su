@@ -146,8 +146,8 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 
 ## 6. Scheduled jobs
 
-- Expose `POST /internal/jobs/reminders` (and later `/rotation`) protected by `x-cron-secret`.
-- Schedule it with cron-job.org. The request also wakes the sleeping Render instance.
+- `POST /internal/jobs/reminders` uses `x-cron-secret`. Configure a random secret of at least 32 bytes in Render and add the same value as a request header in cron-job.org.
+- Run the job every 15 minutes after deploying the migration. It queues one reminder for each currently assigned pending chore due in the next 24 hours. Push delivery is handled in task 2.3.
 - GitHub Actions scheduled workflows are an alternative.
 - Do not use in-process `node-cron`: the free instance sleeps and restarts.
 - Make jobs idempotent; retries and overlapping runs are possible.
