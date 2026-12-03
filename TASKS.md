@@ -58,7 +58,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Commit: `feat(mobile): add expenses screen`
 - [x] **1.13 Electricity screen** — toggle status, history list.
   Commit: `feat(mobile): add electricity screen`
-- [ ] **1.14 Members/profile** — member list, role controls, profile and sign-out.
+- [x] **1.14 Members/profile** — member list, role controls, profile and sign-out.
   Commit: `feat(mobile): add members and profile screens`
 
 ## Phase 2 — Smart Features
