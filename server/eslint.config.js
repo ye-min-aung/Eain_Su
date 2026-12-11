@@ -9,7 +9,7 @@ const typeCheckedConfigs = tseslint.configs.recommendedTypeChecked.map((config) 
 }));
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'src/generated/**'] },
+  { ignores: ['dist/**', 'build/**', 'node_modules/**', 'src/generated/**'] },
   js.configs.recommended,
   ...typeCheckedConfigs,
   {
