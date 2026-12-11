@@ -179,7 +179,7 @@ Verified against production on December 11, 2026 from `release/mvp-0.1.0` at `c0
 
 ### Mobile
 
-- [ ] APK built with `EXPO_PUBLIC_API_URL=https://<service>.onrender.com` (origin only, no `/api/v1`).
+- [x] APK built with `EXPO_PUBLIC_API_URL=https://eainsu-api.onrender.com` (origin only, no `/api/v1`).
 - [ ] Cold-start check: health card turns online after a retry.
 - [ ] Register → login → kill app → refresh → logout works against production.
 - [ ] Duplicate email and wrong password return safe errors.
