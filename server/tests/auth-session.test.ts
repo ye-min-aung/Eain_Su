@@ -86,6 +86,16 @@ describe.skipIf(!process.env.AUTH_TEST_DATABASE_URL)('Auth session integration',
     expect(row.tokenHash).not.toBe(response.body.refreshToken);
   });
 
+  it('accepts legacy short passwords at login without relaxing registration', async () => {
+    const legacy = await request(app).post(`${auth}/login`).send({ email: 'absent@example.com', password: 'short' });
+    const registration = await request(app).post(`${auth}/register`).send({
+      email: `short-${randomUUID()}@example.com`, password: 'short', displayName: 'Short password',
+    });
+
+    expect(legacy.status).toBe(401);
+    expect(registration.status).toBe(400);
+  });
+
   it('returns identical credential errors for an unknown email or wrong password', async () => {
     const wrong = await request(app).post(`${auth}/login`).send({ email, password: 'wrong password' });
     const unknown = await request(app).post(`${auth}/login`).send({ email: 'absent@example.com', password });

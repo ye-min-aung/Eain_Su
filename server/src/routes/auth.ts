@@ -4,18 +4,17 @@ import { z } from 'zod';
 import { limitRequests } from '../middleware/rate-limit.js';
 import { loginUser, logoutUser, registerUser, rotateRefreshToken } from '../services/auth.js';
 
-const credentialFields = {
-  email: z.string().trim().toLowerCase().max(255).pipe(z.email()),
-  password: z.string().refine((password) => {
+const emailField = z.string().trim().toLowerCase().max(255).pipe(z.email());
+const passwordField = z.string().max(128);
+// Login must accept passwords created before the current 8-character minimum.
+const loginInput = z.strictObject({ email: emailField, password: passwordField.min(1) });
+const refreshInput = z.strictObject({ refreshToken: z.string().min(1) });
+const registrationInput = z.strictObject({
+  email: emailField,
+  password: passwordField.refine((password) => {
     const length = [...password].length;
     return length >= 8 && length <= 128;
   }, 'Password must contain 8 to 128 characters'),
-};
-
-const loginInput = z.strictObject(credentialFields);
-const refreshInput = z.strictObject({ refreshToken: z.string().min(1) });
-const registrationInput = z.strictObject({
-  ...credentialFields,
   displayName: z.string().trim().min(1).refine(
     (displayName) => [...displayName].length <= 100,
     'Display name must contain at most 100 characters',
