@@ -17,6 +17,11 @@ export default function SignInScreen() {
 
   async function submit() {
     if (submitting.current) return;
+    const passwordLength = [...password].length;
+    if (registering && (passwordLength < 8 || passwordLength > 128)) {
+      setError(t("Use at least 8 characters for your password."));
+      return;
+    }
     submitting.current = true;
     setBusy(true);
     setError(null);

@@ -43,8 +43,15 @@ export async function apiRequest<T>(path: `/api/v1/${string}`, options: ApiOptio
       signal: controller.signal,
     });
     if (!response.ok) {
-      const body = await response.json().catch(() => null) as { error?: { message?: string; code?: string } } | null;
-      throw new ApiError(body?.error?.message ?? `The API returned HTTP ${response.status}.`, response.status, body?.error?.code);
+      const body = await response.json().catch(() => null) as {
+        error?: {
+          message?: string;
+          code?: string;
+          details?: { message?: string }[];
+        };
+      } | null;
+      const detail = body?.error?.details?.find((issue) => typeof issue?.message === 'string')?.message;
+      throw new ApiError(detail ?? body?.error?.message ?? `The API returned HTTP ${response.status}.`, response.status, body?.error?.code);
     }
     return (response.status === 204 ? undefined : await response.json()) as T;
   } catch (error) {
