@@ -9,6 +9,7 @@ export type Collection<T> = { items: T[] };
 export type Task = {
   id: string; apartmentId: string; title: string; description: string | null;
   status: 'pending' | 'completed'; dueAt: string | null; completedAt: string | null;
+  weeklyRotation?: boolean; rotationSourceId?: string | null;
   assignedTo: Person | null; createdBy: Person; createdAt: string; updatedAt: string;
 };
 

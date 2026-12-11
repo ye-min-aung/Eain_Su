@@ -1,9 +1,11 @@
+import { useLanguage } from '@/lib/language';
 import { useRef, useState } from 'react';
 
 import { Button, ErrorMessage, Field, Heading, Page, Panel, Subtitle } from '@/components/ui';
 import { registerAccount, useAuth } from '@/lib/auth';
 
 export default function SignInScreen() {
+  const { t, locale, toggle } = useLanguage();
   const { signIn } = useAuth();
   const [registering, setRegistering] = useState(false);
   const [name, setName] = useState('');
@@ -22,7 +24,7 @@ export default function SignInScreen() {
 
     try {
       if (registering) {
-        await registerAccount({ displayName: name.trim(), email, password });
+        await registerAccount({ displayName: name.trim(), email, password, locale });
         created = true;
         setRegistering(false);
       }
@@ -41,18 +43,19 @@ export default function SignInScreen() {
 
   return (
     <Page>
-      <Heading>{registering ? 'Create an account' : 'Sign in to Eain Su'}</Heading>
-      {registering ? <Subtitle>Use at least 8 characters for your password.</Subtitle> : null}
+      <Button label={locale === 'en' ? 'မြန်မာ' : 'English'} secondary disabled={busy} onPress={toggle} />
+      <Heading>{registering ? t("Create an account") : t("Sign in to Eain Su")}</Heading>
+      {registering ? <Subtitle>{t("Use at least 8 characters for your password.")}</Subtitle> : null}
       <Panel>
-        {registering && <Field label="Display name" value={name} onChangeText={setName} autoComplete="name" editable={!busy} />}
-        <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
-        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
+        {registering && <Field label={t("Display name")} value={name} onChangeText={setName} autoComplete="name" editable={!busy} />}
+        <Field label={t("Email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
+        <Field label={t("Password")} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
           autoComplete={registering ? 'new-password' : 'current-password'} editable={!busy} />
         {error && <ErrorMessage>{error}</ErrorMessage>}
-        <Button label={busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'} disabled={busy || incomplete}
+        <Button label={busy ? t("Please wait…") : registering ? t("Create account") : t("Sign in")} disabled={busy || incomplete}
           onPress={() => { void submit(); }} />
       </Panel>
-      <Button label={registering ? 'Back to sign in' : 'Create an account'} secondary disabled={busy} onPress={() => {
+      <Button label={registering ? t("Back to sign in") : t("Create an account")} secondary disabled={busy} onPress={() => {
         setRegistering(!registering);
         setError(null);
         setPassword('');

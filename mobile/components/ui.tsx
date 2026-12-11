@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, type Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, useThemeColor } from './Themed';
+import { useLanguage } from '@/lib/language';
 
 export function Page({ children, refreshing = false, onRefresh }: { children: ReactNode; refreshing?: boolean; onRefresh?: () => void }) {
   const background = useThemeColor({}, 'background');
@@ -54,7 +55,8 @@ export function Button({ label, onPress, disabled = false, secondary = false }: 
 
 export function ErrorMessage({ children }: { children: ReactNode }) {
   const color = useThemeColor({ light: '#b91c1c', dark: '#fca5a5' }, 'text');
-  return <Text accessibilityRole="alert" style={{ color }}>{children}</Text>;
+  const { t } = useLanguage();
+  return <Text accessibilityRole="alert" style={{ color }}>{typeof children === 'string' ? t(children) : children}</Text>;
 }
 
 const styles = StyleSheet.create({
@@ -62,10 +64,10 @@ const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 730, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 26, paddingBottom: 40, gap: 14 },
   heading: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
   subtitle: { fontSize: 15, lineHeight: 22 },
-  panel: { padding: 16, borderRadius: 16, borderWidth: 1, gap: 12 },
+  panel: { padding: 16, borderRadius: 24, borderWidth: 1, gap: 12 },
   field: { gap: 5 },
   fieldLabel: { fontWeight: '600' },
-  input: { minHeight: 46, borderWidth: 1, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16 },
-  button: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 9 },
+  input: { minHeight: 46, borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16 },
+  button: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 18 },
   buttonLabel: { fontWeight: '700', textAlign: 'center' },
 });

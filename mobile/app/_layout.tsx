@@ -1,3 +1,4 @@
+import { LanguageProvider, useLanguage } from '@/lib/language';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -12,13 +13,14 @@ export const unstable_settings = {
 };
 
 function AppNavigator() {
+  const { t } = useLanguage();
   const { user, restoring, restoreError, restore } = useAuth();
   if (restoring || restoreError) {
     return (
       <Page>
-        {restoring ? <Subtitle>Restoring your session…</Subtitle> : <>
+        {restoring ? <Subtitle>{t("Restoring your session…")}</Subtitle> : <>
           <ErrorMessage>{restoreError}</ErrorMessage>
-          <Button label="Try again" onPress={() => { void restore(); }} />
+          <Button label={t("Try again")} onPress={() => { void restore(); }} />
         </>}
       </Page>
     );
@@ -41,7 +43,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AuthProvider><AppNavigator /></AuthProvider>
+      <LanguageProvider><AuthProvider><AppNavigator /></AuthProvider></LanguageProvider>
       <StatusBar style="auto" />
     </ThemeProvider>
   );

@@ -1,3 +1,4 @@
+import { useLanguage } from '@/lib/language';
 import Constants from 'expo-constants';
 import { useCallback, useRef, useState } from 'react';
 
@@ -29,6 +30,7 @@ const roles: Role[] = ['admin', 'member', 'guest'];
 type Change = { kind: 'remove'; member: Member } | { kind: 'rotate' };
 
 function Members({ membership }: { membership: Membership }) {
+  const { t } = useLanguage();
   const { request, user } = useAuth();
   const { reload } = useApartments();
   const base = apartmentPath(membership.apartment.id);
@@ -55,8 +57,8 @@ function Members({ membership }: { membership: Membership }) {
     <Panel>
       <Text accessibilityRole="header">Members · {membership.apartment.name}</Text>
       <Text selectable>Invite code · {membership.apartment.inviteCode}</Text>
-      {admin && <Button label="Rotate invite code" secondary disabled={busy || Boolean(confirmation)} onPress={() => setConfirmation({ kind: 'rotate' })} />}
-      {members.loading && <Subtitle>Loading members…</Subtitle>}
+      {admin && <Button label={t("Rotate invite code")} secondary disabled={busy || Boolean(confirmation)} onPress={() => setConfirmation({ kind: 'rotate' })} />}
+      {members.loading && <Subtitle>{t("Loading members…")}</Subtitle>}
       {members.error && <ErrorMessage>{members.error}</ErrorMessage>}
       {error && <ErrorMessage>{error}</ErrorMessage>}
     </Panel>
@@ -67,35 +69,37 @@ function Members({ membership }: { membership: Membership }) {
         <Subtitle>{member.role}</Subtitle>
         {admin && roles.filter((role) => role !== member.role).map((role) => <Button key={role} label={'Make ' + role} secondary
           disabled={busy || Boolean(confirmation)} onPress={() => { void run(() => updateRole(member, role)); }} />)}
-        {(admin || self) && <Button label={self ? 'Leave apartment' : 'Remove member'} secondary disabled={busy || Boolean(confirmation)}
+        {(admin || self) && <Button label={self ? t("Leave apartment") : t("Remove member")} secondary disabled={busy || Boolean(confirmation)}
           onPress={() => setConfirmation({ kind: 'remove', member })} />}
         {confirmation?.kind === 'remove' && confirmation.member.id === member.id && <Panel>
           <Text>{self ? 'Leave this apartment?' : 'Remove ' + member.user.displayName + '?'}</Text>
           {error && <ErrorMessage>{error}</ErrorMessage>}
-          <Button label="Confirm" disabled={busy} onPress={() => { void run(() => confirm(confirmation)); }} />
-          <Button label="Cancel" secondary disabled={busy} onPress={() => setConfirmation(null)} />
+          <Button label={t("Confirm")} disabled={busy} onPress={() => { void run(() => confirm(confirmation)); }} />
+          <Button label={t("Cancel")} secondary disabled={busy} onPress={() => setConfirmation(null)} />
         </Panel>}
       </Panel>;
     })}
     {confirmation?.kind === 'rotate' && <Panel>
-      <Text>Replace the current invite code?</Text>
-      <Button label="Replace code" disabled={busy} onPress={() => { void run(() => confirm(confirmation)); }} />
-      <Button label="Cancel" secondary disabled={busy} onPress={() => setConfirmation(null)} />
+      <Text>{t("Replace the current invite code?")}</Text>
+      <Button label={t("Replace code")} disabled={busy} onPress={() => { void run(() => confirm(confirmation)); }} />
+      <Button label={t("Cancel")} secondary disabled={busy} onPress={() => setConfirmation(null)} />
     </Panel>}
   </>;
 }
 
 export default function SettingsScreen() {
+  const { t, locale, toggle } = useLanguage();
   const { user, signOut } = useAuth();
   const { selected } = useApartments();
   const { run, busy, error } = useAction();
   return <Page>
-    <Heading>Profile</Heading>
+    <Heading>{t("Profile")}</Heading>
+    <Button label={locale === 'en' ? 'မြန်မာ' : 'English'} secondary onPress={toggle} />
     {user && <Panel>
       <Text style={{ fontWeight: '700' }}>{user.displayName}</Text>
       <Text>{user.email}</Text>
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <Button label={busy ? 'Signing out…' : 'Sign out'} secondary disabled={busy} onPress={() => { void run(signOut); }} />
+      <Button label={busy ? t("Signing out…") : t("Sign out")} secondary disabled={busy} onPress={() => { void run(signOut); }} />
     </Panel>}
     {selected && <Members key={selected.apartment.id} membership={selected} />}
     <Panel>

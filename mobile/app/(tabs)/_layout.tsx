@@ -1,3 +1,4 @@
+import { useLanguage } from '@/lib/language';
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
@@ -6,6 +7,7 @@ import Colors from '@/constants/Colors';
 import { ApartmentProvider } from '@/lib/apartments';
 
 export default function TabLayout() {
+  const { t } = useLanguage();
   const colorScheme = useColorScheme();
 
   return (
@@ -21,10 +23,12 @@ export default function TabLayout() {
         },
       }}
     >
+      <Tabs.Screen name="community" options={{ href: null }} />
+      <Tabs.Screen name="reports" options={{ href: null }} />
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: t("Home"),
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{ ios: 'house.fill', android: 'home', web: 'home' }}
@@ -37,7 +41,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="tasks"
         options={{
-          title: 'Chores',
+          title: t("Chores"),
           tabBarIcon: ({ color }) => (
             <SymbolView name={{ ios: 'checkmark.circle', android: 'checklist', web: 'checklist' }} tintColor={color} size={26} />
           ),
@@ -45,20 +49,20 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="expenses"
-        options={{ title: 'Expenses', tabBarIcon: ({ color }) => (
+        options={{ title: t("Expenses"), tabBarIcon: ({ color }) => (
           <SymbolView name={{ android: 'receipt_long', web: 'receipt_long' }} tintColor={color} size={26} />
         ) }}
       />
       <Tabs.Screen
         name="electricity"
-        options={{ title: 'Power', tabBarIcon: ({ color }) => (
+        options={{ title: t("Power"), tabBarIcon: ({ color }) => (
           <SymbolView name={{ android: 'bolt', web: 'bolt' }} tintColor={color} size={26} />
         ) }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: t("Settings"),
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}

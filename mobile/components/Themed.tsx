@@ -4,6 +4,7 @@
  */
 import {
   Text as DefaultText,
+  StyleSheet,
   View as DefaultView,
   type TextProps as DefaultTextProps,
   type ViewProps as DefaultViewProps,
@@ -12,6 +13,7 @@ import {
 import { useColorScheme } from './useColorScheme';
 
 import Colors from '@/constants/Colors';
+import { useLanguage } from '@/lib/language';
 
 type ThemeProps = {
   lightColor?: string;
@@ -38,8 +40,11 @@ export function useThemeColor(
 export function Text(props: TextProps) {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const { locale } = useLanguage();
+  const typography = locale === 'my' ? StyleSheet.flatten(style) : undefined;
+  const lineHeight = locale === 'my' ? Math.max(typography?.lineHeight ?? 0, Math.ceil((typography?.fontSize ?? 14) * 1.55)) : undefined;
 
-  return <DefaultText style={[{ color }, style]} {...otherProps} />;
+  return <DefaultText style={[{ color }, style, lineHeight === undefined ? undefined : { lineHeight }]} {...otherProps} />;
 }
 
 export function View(props: ViewProps) {

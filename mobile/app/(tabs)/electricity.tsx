@@ -1,3 +1,4 @@
+import { useLanguage } from '@/lib/language';
 import { useCallback, useRef, useState } from 'react';
 
 import { Text } from '@/components/Themed';
@@ -11,6 +12,7 @@ const dateTime = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Yangon', dateSt
 const label = (status: ElectricityEvent['status']) => status === 'online' ? 'Power on' : 'Power off';
 
 function PowerHistory({ membership }: { membership: Membership }) {
+  const { t } = useLanguage();
   const { request } = useAuth();
   const base = apartmentPath(membership.apartment.id);
   const [note, setNote] = useState('');
@@ -45,17 +47,17 @@ function PowerHistory({ membership }: { membership: Membership }) {
 
   return (
     <Page refreshing={history.loading} onRefresh={() => { void history.reload(); }}>
-      <Heading>Electricity</Heading>
+      <Heading>{t("Electricity")}</Heading>
       <Subtitle>{membership.apartment.name}</Subtitle>
       <Panel>
         <Text style={{ fontSize: 22, fontWeight: '700' }}>{current ? label(current.status)
-          : history.loading ? 'Checking status…' : history.error ? 'Status unavailable' : 'No status recorded'}</Text>
+          : history.loading ? t("Checking status…") : history.error ? t("Status unavailable") : t("No status recorded")}</Text>
         {current && <Subtitle>{dateTime.format(new Date(current.changedAt))} · {current.changedBy.displayName}</Subtitle>}
         {membership.role !== 'guest' && <>
-          <Field label="Note (optional)" value={note} onChangeText={setNote} maxLength={500} editable={!busy} />
-          <Button label="Record power on" disabled={busy || history.loading || current?.status === 'online'}
+          <Field label={t("Note (optional)")} value={note} onChangeText={setNote} maxLength={500} editable={!busy} />
+          <Button label={t("Record power on")} disabled={busy || history.loading || current?.status === 'online'}
             onPress={() => { void record('online'); }} />
-          <Button label="Record power off" secondary disabled={busy || history.loading || current?.status === 'offline'}
+          <Button label={t("Record power off")} secondary disabled={busy || history.loading || current?.status === 'offline'}
             onPress={() => { void record('offline'); }} />
         </>}
         {history.error && <ErrorMessage>{history.error}</ErrorMessage>}
@@ -66,15 +68,16 @@ function PowerHistory({ membership }: { membership: Membership }) {
         <Subtitle>{dateTime.format(new Date(event.changedAt))} · {event.changedBy.displayName}</Subtitle>
         {event.note && <Text>{event.note}</Text>}
       </Panel>)}
-      {pages.length > 0 && <Button label="Newer records" secondary disabled={busy} onPress={() => setPages(pages.slice(0, -1))} />}
-      {next && <Button label="Older records" secondary disabled={busy} onPress={() => setPages([...pages, next])} />}
+      {pages.length > 0 && <Button label={t("Newer records")} secondary disabled={busy} onPress={() => setPages(pages.slice(0, -1))} />}
+      {next && <Button label={t("Older records")} secondary disabled={busy} onPress={() => setPages([...pages, next])} />}
     </Page>
   );
 }
 
 export default function ElectricityScreen() {
+  const { t } = useLanguage();
   const { selected } = useApartments();
   return selected ? <PowerHistory key={selected.apartment.id} membership={selected} /> : (
-    <Page><Heading>Electricity</Heading><Subtitle>Create or join an apartment from Home.</Subtitle></Page>
+    <Page><Heading>{t("Electricity")}</Heading><Subtitle>{t("Create or join an apartment from Home.")}</Subtitle></Page>
   );
 }

@@ -1,13 +1,13 @@
-const tintColorLight = '#0f766e';
+const tintColorLight = '#172b32';
 const tintColorDark = '#2dd4bf';
 
 export default {
   light: {
     text: '#111827',
-    textMuted: '#6b7280',
-    background: '#f8fafc',
+    textMuted: '#495e65',
+    background: '#e9f2f3',
     card: '#ffffff',
-    border: '#e2e8f0',
+    border: '#d4e3e6',
     tint: tintColorLight,
     tabIconDefault: '#94a3b8',
     tabIconSelected: tintColorLight,
