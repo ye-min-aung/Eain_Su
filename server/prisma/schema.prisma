@@ -73,9 +73,55 @@ model Apartment {
   tasks     Task[]
   expenses  Expense[]
   electricityHistory ElectricityStatusHistory[]
+  communityPosts CommunityPost[]
+  polls Poll[]
 
   @@index([createdById])
   @@map("apartments")
+}
+
+enum CommunityPostKind {
+  notice
+  message
+}
+
+model CommunityPost {
+  id String @id @default(cuid())
+  apartmentId String @map("apartment_id")
+  kind CommunityPostKind
+  authorId String @map("author_id")
+  authorName String @map("author_name") @db.VarChar(100)
+  body String @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at")
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId, kind, createdAt, id])
+  @@map("community_posts")
+}
+
+model Poll {
+  id String @id @default(cuid())
+  apartmentId String @map("apartment_id")
+  question String @db.VarChar(160)
+  options Json
+  createdAt DateTime @default(now()) @map("created_at")
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@unique([apartmentId, id])
+  @@index([apartmentId, createdAt, id])
+  @@map("polls")
+}
+
+model PollVote {
+  apartmentId String @map("apartment_id")
+  pollId String @map("poll_id")
+  userId String @map("user_id")
+  choice Int
+  poll Poll @relation(fields: [apartmentId, pollId], references: [apartmentId, id], onDelete: Cascade)
+
+  @@id([apartmentId, pollId, userId])
+  @@map("poll_votes")
 }
 
 model ApartmentMember {
@@ -109,6 +155,9 @@ model Task {
   status        TaskStatus @default(pending)
   dueAt         DateTime?  @map("due_at")
   completedAt   DateTime?  @map("completed_at")
+  weeklyRotation Boolean   @default(false) @map("weekly_rotation")
+  rotationSourceId String? @map("rotation_source_id")
+  rotationWeek DateTime?   @map("rotation_week")
   createdAt     DateTime   @default(now()) @map("created_at")
   updatedAt     DateTime   @updatedAt @map("updated_at")
 
@@ -123,6 +172,8 @@ model Task {
   @@index([apartmentId, status])
   @@index([assignedToId, apartmentId])
   @@index([createdById])
+  @@index([weeklyRotation, createdAt], map: "tasks_rotation_lookup_idx")
+  @@unique([rotationSourceId, rotationWeek], map: "tasks_rotation_occurrence_key")
   @@map("tasks")
 }
 
@@ -149,6 +200,7 @@ enum ExpenseCategory {
 }
 
 model Expense {
+  receiptFormat String? @map("receipt_format") @db.VarChar(8)
   id          String          @id @default(cuid())
   apartmentId String          @map("apartment_id")
   title       String          @db.VarChar(160)
@@ -182,12 +234,14 @@ model ExpenseShare {
   userId      String   @map("user_id")
   amountMmk   BigInt   @map("amount_mmk")
   createdAt   DateTime @default(now()) @map("created_at")
+  settledAt   DateTime? @map("settled_at")
 
   expense Expense @relation(fields: [apartmentId, expenseId], references: [apartmentId, id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@unique([apartmentId, expenseId, userId])
   @@index([apartmentId, userId])
+  @@index([apartmentId, settledAt], map: "expense_shares_settlement_idx")
   @@index([userId])
   @@map("expense_shares")
 }

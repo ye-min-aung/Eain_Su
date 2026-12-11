@@ -12,7 +12,7 @@ Use this stack for a pilot. Render Free sleeps when idle and does not provide an
 | Database | TiDB Cloud Starter (MySQL-compatible) | 5 GiB row storage, 50M request units/month |
 | Mobile build | Expo EAS Free | 15 Android builds/month, low-priority queue |
 | Push | Firebase Spark / FCM | Free; Cloud Functions require Blaze |
-| Images | Cloudinary Free | 25 credits/month, ~25 GB storage/bandwidth |
+| Images | Supabase Storage Free | 1 GB file storage |
 | Scheduled jobs | cron-job.org | Free HTTP scheduler |
 | CI | GitHub Actions | Free for public repos; 2,000 min/month private |
 
@@ -23,7 +23,7 @@ Use this stack for a pilot. Render Free sleeps when idle and does not provide an
 - TiDB Cloud (no card for the first 5 Starter instances)
 - Expo (no card)
 - Firebase (Spark plan, no card)
-- Cloudinary (no card)
+- Supabase project with a private receipts bucket
 - cron-job.org (no card)
 - Optional: UptimeRobot for keep-awake/monitoring
 
@@ -42,7 +42,8 @@ CRON_SECRET=
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY=
-CLOUDINARY_URL=
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
 ```
 
 | Variable | Required from | Notes |
@@ -53,7 +54,7 @@ CLOUDINARY_URL=
 | `TRUST_PROXY_HOPS` | Task 1.1 | Verify the trusted proxy path before setting this value so registration limits apply per client IP. The default is `0` for direct connections. |
 | `CRON_SECRET` | Task 2.1 | Sent as `x-cron-secret` by cron-job.org |
 | `FIREBASE_*` | Task 2.3 | Firebase Admin service account |
-| `CLOUDINARY_URL` | Task 2.4 | Signed receipt uploads |
+| SUPABASE_URL and SUPABASE_SECRET_KEY | Task 2.4 | Project URL and server-only secret key for receipt storage |
 
 Render injects `PORT`; do not set it. The server binds `0.0.0.0` and reads `process.env.PORT`.
 
@@ -140,9 +141,9 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 
 ## 5. Bill and receipt images
 
-- Upload signed files directly to Cloudinary; store only `secure_url` and `public_id` in MySQL.
+- Create a private bucket named receipts. The API uploads JPEGs under an apartment-scoped path and stores the receipt format in TiDB.
 - Never write uploads to Render's disk.
-- Monitor the 25-credit monthly allowance; transformations consume credits too.
+- Set the Supabase Project URL as SUPABASE_URL and a secret key from Settings → API Keys as SUPABASE_SECRET_KEY in Render. Keep the key server-side. The API checks apartment membership before signing a two-minute download URL.
 
 ## 6. Scheduled jobs
 
@@ -186,7 +187,7 @@ Expo Go is fine for JS-only development, but it cannot load React Native Firebas
 
 - [ ] `CRON_SECRET` set and the cron endpoint rejects missing/wrong values.
 - [ ] Firebase env vars set; a push arrives on a physical Android device.
-- [ ] Cloudinary env vars set; a receipt uploads directly and downloads in the app.
+- [ ] Supabase env vars set; a JPEG uploads through the API and opens via a short-lived signed URL.
 - [ ] cron-job.org schedule exists and overlapping runs are safe.
 - [ ] Invalid FCM tokens are deleted when FCM rejects them.
 

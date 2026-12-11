@@ -10,19 +10,19 @@ flowchart LR
   API[Express API<br/>Render Free]
   DB[(TiDB Cloud Starter<br/>MySQL-compatible)]
   FCM[Firebase Cloud Messaging]
-  Cloudinary[(Cloudinary)]
+  Supabase[(Supabase Storage)]
   Cron[cron-job.org<br/>or GitHub Actions]
 
   App -->|HTTPS JSON| API
   API -->|Prisma 7<br/>MariaDB adapter| DB
   API -->|Firebase Admin| FCM
-  App -->|signed direct upload| Cloudinary
+  API -->|authenticated receipt upload| Supabase
   Cron -->|POST + x-cron-secret| API
 ```
 
 - The API owns all business rules and database writes. The mobile app never talks to the database.
 - The API is stateless: no in-memory sessions, jobs, or uploaded files. Render restarts and sleeps freely.
-- Uploads go straight from the app to Cloudinary; only the resulting URL and public ID are stored.
+- The API sends receipts to private Supabase Storage and stores the format in TiDB.
 - Scheduled work is triggered from outside the API so nothing depends on a process staying alive.
 
 ## Repository layout
@@ -207,7 +207,7 @@ The full contract, including request/response schemas, is in [api.md](api.md).
 - Registration and login each allow 10 requests per client IP per 15 minutes. Refresh allows 60 per minute. The limits use an in-process store. Behind a trusted reverse proxy, set `TRUST_PROXY_HOPS` to the verified number of proxy hops. The default of `0` uses the direct socket address.
 - Prisma parameterizes queries; raw SQL is avoided.
 - Logs must not contain passwords, tokens, or full email addresses.
-- Cloudinary uploads use short-lived signatures; the API never proxies image bytes.
+- The API authorizes receipt uploads and signs short-lived downloads from private Supabase Storage.
 
 ## Testing and CI
 
@@ -219,7 +219,7 @@ The full contract, including request/response schemas, is in [api.md](api.md).
 ## Phase boundaries
 
 - **Phase 1:** auth, apartments/members, tasks, expenses/shares/balances, electricity history, mobile screens.
-- **Phase 2:** external reminder jobs, task rotation, FCM device tokens, Cloudinary receipts, settlements, polls/notices.
+- **Phase 2:** external reminder jobs, task rotation, FCM device tokens, private receipts, settlements, polls/notices.
 - **Phase 3:** Myanmar localization, chat, reports, payment integrations, IoT/trust/premium.
 
 Anything in Phase 2 or 3 must not leak into the Phase 1 schema without a migration and a task in `TASKS.md`.

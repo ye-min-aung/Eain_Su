@@ -126,7 +126,24 @@ The last admin cannot be removed or demoted.
 | 1.7 | `GET/DELETE /api/v1/apartments/{apartmentId}/expenses/{expenseId}` | Expense detail / delete |
 | 1.8 | `GET/POST /api/v1/apartments/{apartmentId}/electricity` | Current status + history |
 
-Phase 2 adds FCM device registration, receipt signatures, settlements, polls/notices, and the `x-cron-secret`-protected `/internal/jobs/*` endpoints. They are intentionally absent from this Phase 1 document.
+### Additional endpoints and fields
+
+All paths below use the prefix `/api/v1/apartments/{apartmentId}` unless stated otherwise. Existing apartment membership checks apply.
+
+| Route | Contract |
+|---|---|
+| `POST /tasks`, `PATCH /tasks/{id}` | An admin can set `weeklyRotation` on a source chore. The reminder job generates one occurrence per Yangon week and cycles through current admins and members. Generated chores include `rotationSourceId`. |
+| `POST /expenses/{id}/receipt` | Accepts `{image}` with base64 JPEG data up to 950,000 encoded characters. The payer, expense creator, or admin can attach one receipt, subject to write permissions. |
+| `GET /expenses/{id}/receipt` | Returns `{url}` with an signed download link from private Supabase Storage valid for two minutes. Expense responses include `hasReceipt`. |
+| `PATCH /expenses/{id}/shares/{memberId}/settlement` | Accepts `{settled: boolean}` and returns `{settledAt}`. The payer or an admin can record or reverse a repayment. Repeated requests preserve the existing settlement date. |
+| `GET /expenses/balances` | Includes net balances adjusted for recorded repayments and an `outstanding` list of gross unpaid amounts by debtor and payer. |
+| `GET /expenses/monthly-report?month=YYYY-MM` | Returns monthly MMK totals and category counts using Yangon month boundaries. Amounts are decimal strings. Unpaid shares reflect their current settlement status. |
+| `GET /community/posts?kind=notice` | Lists paginated notices. Use `kind=message` for chat. |
+| `GET /community/chat-changed` | Waits up to 20 seconds for a new message on the API instance, then returns an empty `204`. Clients fetch messages with the authenticated posts endpoint. |
+| `POST /community/posts` | Accepts `{kind, body}`. Admins publish notices and admins or members send chat messages. |
+| `GET /community/polls`, `POST /community/polls` | Lists polls with counts and the caller’s choice, or creates a poll with `{question, options}` containing 2–6 distinct options. |
+| `PATCH /community/polls/{pollId}/vote` | An admin or member submits a zero-based `{choice}`. A second vote replaces the same member’s original choice. |
+| `POST /internal/jobs/reminders` | The scheduled call requires `x-cron-secret`. It runs weekly chore rotation and queues upcoming reminders. |
 
 ## OpenAPI skeleton
 

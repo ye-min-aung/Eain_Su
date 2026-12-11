@@ -6,6 +6,8 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().trim().min(1).default('*'),
   TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
   DATABASE_URL: z.string().min(1).optional(),
+  SUPABASE_URL: z.url({ protocol: /^https$/ }).optional(),
+  SUPABASE_SECRET_KEY: z.string().trim().min(1).optional(),
   CRON_SECRET: z.string().refine((secret) => Buffer.byteLength(secret) >= 32, 'CRON_SECRET must contain at least 32 bytes').optional(),
   JWT_ACCESS_SECRET: z.string().refine(
     (secret) => Buffer.byteLength(secret) >= 32,

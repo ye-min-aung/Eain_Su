@@ -63,31 +63,34 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 ## Phase 2 — Smart Features
 
-- [ ] **2.1 Reminder jobs** — `CRON_SECRET`-protected endpoint, cron-job.org schedule, tests.
-  The local endpoint queues due-chore reminders. The hosted schedule remains pending.
+- [x] **2.1 Reminder jobs** — `CRON_SECRET`-protected endpoint, cron-job.org schedule, tests.
+  The production endpoint queues due-chore reminders every 15 minutes. Scheduler history confirmed HTTP 200 on December 11, 2026 and also recorded intermittent output-too-large failures. Push delivery is tracked under 2.3.
   Commit: `feat(jobs): add reminder endpoint`
-- [ ] **2.2 Task rotation** — weekly assignment generation, idempotency, tests.
+- [x] **2.2 Task rotation** — weekly assignment generation, idempotency, tests.
   Commit: `feat(tasks): add weekly rotation`
-- [ ] **2.3 Push notifications** — FCM token registration, task/bill notifications.
+- [ ] **2.3 Push notifications** — FCM token registration, task/bill notifications. On hold.
   Commit: `feat(notifications): add FCM device registration`
-- [ ] **2.4 Receipt uploads** — signed Cloudinary uploads, URL persistence.
+- [ ] **2.4 Receipt uploads** — private Supabase Storage uploads and expiring receipt links.
+  API and picker are implemented. Live upload and download verification needs Supabase server credentials.
   Commit: `feat(expenses): add receipt uploads`
-- [ ] **2.5 Settlements** — mark shares paid, who-owes-whom summary.
+- [x] **2.5 Settlements** — mark shares paid, who-owes-whom summary.
   Commit: `feat(expenses): add settlement tracking`
-- [ ] **2.6 Polls and notices** — group decisions and notice board.
+- [x] **2.6 Polls and notices** — group decisions and notice board.
   Commit: `feat(community): add polls and notices`
 
 ## Phase 3 — Bonus
 
 - [ ] **3.1 Myanmar localization** — `en`/`my` translations, font and line-height fixes.
-- [ ] **3.2 Apartment chat** — Socket.IO or later real-time transport.
-- [ ] **3.3 Monthly reports** — in-app summary and PDF export.
+  The app includes a saved language switch, Burmese core interface copy, and script-aware line spacing. Remaining coverage includes dynamic labels and API errors.
+- [x] **3.2 Apartment chat** — household messages with foreground long polling.
+- [x] **3.3 Monthly reports** — in-app summary and PDF export. Phone verification remains pending.
 - [ ] **3.4 Payment integrations** — KBZ Pay/Wave Money research and integration.
-- [ ] **3.5 IoT, trust score, premium** — only after the MVP is stable.
+  Provider research is in [docs/payments.md](docs/payments.md). Sandbox and provider approval for member-to-member repayment are pending.
+- [ ] **3.5 IoT, trust score, premium** — on hold.
 
 ## External blockers
 
 - TiDB Cloud account and connection string are needed before applying migrations to production.
 - Render account is needed before the first deployment.
-- Firebase project and Cloudinary account are needed for Phase 2 push/uploads.
+- Firebase is on hold. Receipts use a private Supabase Storage bucket.
 - Docker is not installed locally; use a local MySQL install or TiDB until Docker is available.
