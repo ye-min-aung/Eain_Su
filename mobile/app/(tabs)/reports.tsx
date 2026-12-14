@@ -18,7 +18,7 @@ type Report = {
 };
 const formatMonth = new Intl.DateTimeFormat('en', { timeZone: 'UTC', year: 'numeric', month: 'long' });
 const money = new Intl.NumberFormat('en');
-const mmk = (amount: string) => `${money.format(BigInt(amount))} MMK`;
+const mmk = (amount: string) => `${money.format(Number(amount))} MMK`;
 const htmlEscape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function MonthlyReport({ membership }: { membership: Membership }) {

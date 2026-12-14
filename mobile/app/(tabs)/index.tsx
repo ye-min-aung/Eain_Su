@@ -44,7 +44,7 @@ export default function HomeScreen() {
   const loadBalances = useCallback(() => request<Collection<Balance>>(`${apartmentPath(id ?? '')}/expenses/balances`), [id, request]);
   const balances = useResource(id ?? null, loadBalances);
   const ownBalance = balances.data?.items.find((row) => row.userId === user?.id)?.balanceMmk ?? 0;
-  const outstanding = balances.data?.items.reduce((total, row) => total + BigInt(Math.max(0, -row.balanceMmk)), 0n);
+  const outstanding = balances.data?.items.reduce((total, row) => total + Math.max(0, -row.balanceMmk), 0);
   const power = summary.data?.current?.status;
 
   async function submit() {
