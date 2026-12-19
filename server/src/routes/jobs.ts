@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { env } from '../config/env.js';
 import { getPrisma } from '../db/client.js';
 import { AppError } from '../lib/app-error.js';
+import { rotateWeeklyChores } from '../services/weekly-rotation.js';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
 const expected = env.CRON_SECRET ? digest(env.CRON_SECRET) : null;
@@ -18,6 +19,7 @@ jobsRouter.post('/reminders', async (request, response) => {
   }
 
   const now = new Date();
+  await rotateWeeklyChores(now);
   const tomorrow = new Date(now.getTime() + day);
   // An atomic, indexed insert makes overlapping ticks safe across API instances.
   const queued = await getPrisma().$executeRaw`

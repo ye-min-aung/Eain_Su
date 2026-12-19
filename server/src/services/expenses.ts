@@ -8,8 +8,8 @@ import { requireApartmentRole, withApartmentWrite } from './membership-access.js
 const person = { select: { id: true, displayName: true } } as const;
 const expenseFields = {
   id: true, apartmentId: true, title: true, category: true, amountMmk: true,
-  paidBy: person, createdBy: person, spentAt: true, note: true, createdAt: true, updatedAt: true,
-  shares: { orderBy: { userId: 'asc' }, select: { userId: true, user: person, amountMmk: true } },
+  paidBy: person, createdBy: person, spentAt: true, note: true, receiptFormat: true, createdAt: true, updatedAt: true,
+  shares: { orderBy: { userId: 'asc' }, select: { userId: true, user: person, amountMmk: true, settledAt: true } },
 } satisfies Prisma.ExpenseSelect;
 
 type ExpenseRow = Prisma.ExpenseGetPayload<{ select: typeof expenseFields }>;
@@ -29,11 +29,12 @@ function jsonMoney(value: bigint): number {
   return amount;
 }
 
-function expenseView({ shares, amountMmk, ...expense }: ExpenseRow) {
+function expenseView({ shares, amountMmk, receiptFormat, ...expense }: ExpenseRow) {
   return {
     ...expense,
+    hasReceipt: receiptFormat !== null,
     amountMmk: jsonMoney(amountMmk),
-    shares: shares.map(({ userId, user, amountMmk }) => ({ userId, displayName: user.displayName, amountMmk: jsonMoney(amountMmk) })),
+    shares: shares.map(({ userId, user, amountMmk, settledAt }) => ({ userId, displayName: user.displayName, amountMmk: jsonMoney(amountMmk), settledAt })),
   };
 }
 
@@ -104,13 +105,56 @@ export function getBalances(apartmentId: string, userId: string) {
     });
     const paidRows = await transaction.expense.groupBy({ by: ['paidById'], where: { apartmentId }, _sum: { amountMmk: true } });
     const owedRows = await transaction.expenseShare.groupBy({ by: ['userId'], where: { apartmentId }, _sum: { amountMmk: true } });
+    const settlements = await transaction.$queryRaw<{ payerId: string; memberId: string; amount: Prisma.Decimal }[]>`
+      SELECT e.paid_by_id AS payerId, s.user_id AS memberId, SUM(s.amount_mmk) AS amount
+      FROM expense_shares s JOIN expenses e ON e.apartment_id = s.apartment_id AND e.id = s.expense_id
+      WHERE s.apartment_id = ${apartmentId} AND s.settled_at IS NOT NULL
+      GROUP BY e.paid_by_id, s.user_id
+    `;
+    const adjustment = new Map<string, bigint>();
+    for (const { payerId, memberId, amount } of settlements) {
+      const paid = BigInt(amount.toFixed(0));
+      adjustment.set(payerId, (adjustment.get(payerId) ?? 0n) - paid);
+      adjustment.set(memberId, (adjustment.get(memberId) ?? 0n) + paid);
+    }
     const paid = new Map(paidRows.map((row) => [row.paidById, row._sum.amountMmk ?? 0n]));
     const owed = new Map(owedRows.map((row) => [row.userId, row._sum.amountMmk ?? 0n]));
 
-    return members.map(({ user }) => {
+    const items = members.map(({ user }) => {
       const paidMmk = paid.get(user.id) ?? 0n;
       const owedMmk = owed.get(user.id) ?? 0n;
-      return { userId: user.id, displayName: user.displayName, paidMmk: jsonMoney(paidMmk), owedMmk: jsonMoney(owedMmk), balanceMmk: jsonMoney(paidMmk - owedMmk) };
+      return { userId: user.id, displayName: user.displayName, paidMmk: jsonMoney(paidMmk), owedMmk: jsonMoney(owedMmk), balanceMmk: jsonMoney(paidMmk - owedMmk + (adjustment.get(user.id) ?? 0n)) };
     });
+    const unpaid = await transaction.$queryRaw<{ payerId: string; payerName: string; memberId: string; memberName: string; amount: Prisma.Decimal }[]>`
+      SELECT e.paid_by_id AS payerId, payer.display_name AS payerName,
+        s.user_id AS memberId, member.display_name AS memberName, SUM(s.amount_mmk) AS amount
+      FROM expense_shares s
+      JOIN expenses e ON e.apartment_id = s.apartment_id AND e.id = s.expense_id
+      JOIN users payer ON payer.id = e.paid_by_id
+      JOIN users member ON member.id = s.user_id
+      WHERE s.apartment_id = ${apartmentId} AND s.settled_at IS NULL AND s.user_id <> e.paid_by_id
+      GROUP BY e.paid_by_id, payer.display_name, s.user_id, member.display_name
+      ORDER BY s.user_id, e.paid_by_id
+    `;
+    return { items, outstanding: unpaid.map(({ amount, ...pair }) => ({ ...pair, amountMmk: jsonMoney(BigInt(amount.toFixed(0))) })) };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+}
+
+export function setShareSettlement(apartmentId: string, expenseId: string, userId: string, memberId: string, settled: boolean) {
+  return withApartmentWrite(apartmentId, async (transaction) => {
+    const role = await requireApartmentRole(transaction, apartmentId, userId, ['admin', 'member']);
+    const expense = await transaction.expense.findUnique({
+      where: { id: expenseId, apartmentId }, select: { paidById: true },
+    });
+    if (!expense) throw expenseNotFound();
+    if (role !== 'admin' && expense.paidById !== userId) {
+      throw new AppError(403, 'FORBIDDEN', 'Only the payer or an admin can record a settlement');
+    }
+    if (expense.paidById === memberId) throw new AppError(400, 'VALIDATION_ERROR', 'The payer’s own share needs no settlement');
+    const where = { apartmentId_expenseId_userId: { apartmentId, expenseId, userId: memberId } };
+    const share = await transaction.expenseShare.findUnique({ where, select: { settledAt: true } });
+    if (!share) throw new AppError(404, 'NOT_FOUND', 'Expense share not found');
+    if (Boolean(share.settledAt) === settled) return share;
+    return transaction.expenseShare.update({ where, data: { settledAt: settled ? new Date() : null }, select: { settledAt: true } });
+  });
 }

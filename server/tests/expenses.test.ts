@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { env } from '../src/config/env.js';
 import { apiFixture } from './fixtures/api.js';
 
 const root = '/api/v1/apartments';
@@ -29,8 +30,8 @@ describe.skipIf(!process.env.AUTH_TEST_DATABASE_URL)('Apartment expenses', () =>
       .send({ ...bill, split: { mode: 'equal', memberIds: [owner.id, member.id] } });
     expect(equal.status).toBe(201);
     expect(equal.body.shares).toEqual(expect.arrayContaining([
-      { userId: owner.id, displayName: 'Owner', amountMmk: 51 },
-      { userId: member.id, displayName: 'Member', amountMmk: 50 },
+      { userId: owner.id, displayName: 'Owner', amountMmk: 51, settledAt: null },
+      { userId: member.id, displayName: 'Member', amountMmk: 50, settledAt: null },
     ]));
     expect(await prisma.expenseShare.count({ where: { apartmentId: id, expenseId: equal.body.id } })).toBe(2);
 
@@ -45,6 +46,27 @@ describe.skipIf(!process.env.AUTH_TEST_DATABASE_URL)('Apartment expenses', () =>
       { userId: owner.id, displayName: 'Owner', paidMmk: 101, owedMmk: 63, balanceMmk: 38 },
       { userId: member.id, displayName: 'Member', paidMmk: 40, owedMmk: 78, balanceMmk: -38 },
     ]));
+    const settlement = `${path}/${String(equal.body.id)}/shares/${member.id}/settlement`;
+    expect((await api.patch(settlement).set('Authorization', member.authorization).send({ settled: true })).status).toBe(403);
+    const settled = await api.patch(settlement).set('Authorization', owner.authorization).send({ settled: true });
+    expect(settled.status).toBe(200);
+    expect(settled.body.settledAt).toEqual(expect.any(String));
+    expect((await api.patch(settlement).set('Authorization', owner.authorization).send({ settled: true })).body).toEqual(settled.body);
+    const after = await api.get(`${path}/balances`).set('Authorization', owner.authorization);
+    expect(after.body.items).toEqual(expect.arrayContaining([
+      expect.objectContaining({ userId: owner.id, balanceMmk: -12 }),
+      expect.objectContaining({ userId: member.id, balanceMmk: 12 }),
+    ]));
+    expect(after.body.outstanding).toEqual([
+      expect.objectContaining({ memberId: owner.id, payerId: member.id, amountMmk: 12 }),
+    ]);
+    const report = await api.get(`${path}/monthly-report?month=2026-12`).set('Authorization', owner.authorization);
+    expect(report.status).toBe(200);
+    expect(report.body).toMatchObject({
+      month: '2026-12', totalMmk: '141', outstandingMmk: '12',
+      categories: [{ category: 'electricity', totalMmk: '141', count: 2 }],
+    });
+    expect((await api.patch(settlement).set('Authorization', owner.authorization).send({ settled: false })).body).toEqual({ settledAt: null });
   });
 
   it('rejects invalid shares and unauthorized payers, paginates by date, and scopes deletion', async () => {
@@ -71,7 +93,51 @@ describe.skipIf(!process.env.AUTH_TEST_DATABASE_URL)('Apartment expenses', () =>
     const target = `${path}/${first.body.id}`;
     expect((await api.delete(target).set('Authorization', member.authorization)).status).toBe(403);
     expect((await api.get(target).set('Authorization', outsider.authorization)).status).toBe(404);
+    const jpeg = { image: '/9j/' };
+    expect((await api.post(`${target}/receipt`).set('Authorization', outsider.authorization).send(jpeg)).status).toBe(404);
+    expect((await api.post(`${target}/receipt`).set('Authorization', member.authorization).send(jpeg)).status).toBe(403);
+    expect((await api.post(`${target}/receipt`).set('Authorization', owner.authorization).send({ image: 'dGV4dA==' })).status).toBe(400);
+    expect((await api.get(`${target}/receipt`).set('Authorization', owner.authorization)).status).toBe(404);
     expect((await api.delete(target).set('Authorization', owner.authorization)).status).toBe(204);
     expect(await prisma.expenseShare.count({ where: { expenseId: first.body.id } })).toBe(0);
+  });
+
+  it('stores a receipt in Supabase and only signs downloads for apartment members', async () => {
+    const { api, owner, member, outsider, path, id } = await setup();
+    const created = await api.post(path).set('Authorization', owner.authorization).send({
+      title: 'Receipt test', category: 'water', amountMmk: 10, paidById: owner.id, spentAt,
+      split: { mode: 'equal', memberIds: [owner.id, member.id] },
+    });
+    expect(created.status).toBe(201);
+    const expenseId = String(created.body.id);
+    const receipt = `${path}/${expenseId}/receipt`;
+    const objectPath = `receipts/${id}/${expenseId}.jpg`;
+    const previous = { url: env.SUPABASE_URL, secret: env.SUPABASE_SECRET_KEY };
+    env.SUPABASE_URL = 'https://receipts-test.supabase.co';
+    env.SUPABASE_SECRET_KEY = 'sb_secret_test_only';
+    const storage = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      expect(new Headers(init?.headers).get('apikey')).toBe('sb_secret_test_only');
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/object/sign/' + objectPath)) {
+        expect(init?.body).toBe(JSON.stringify({ expiresIn: 120 }));
+        return Promise.resolve(Response.json({ signedURL: '/object/sign/' + objectPath + '?token=test' }));
+      }
+      expect(url).toBe('https://receipts-test.supabase.co/storage/v1/object/' + objectPath);
+      expect(new Headers(init?.headers).get('x-upsert')).toBe('false');
+      return Promise.resolve(Response.json({ Key: objectPath }));
+    });
+    try {
+      expect((await api.post(receipt).set('Authorization', owner.authorization).send({ image: '/9j/' })).status).toBe(204);
+      expect((await api.get(receipt).set('Authorization', outsider.authorization)).status).toBe(404);
+      const download = await api.get(receipt).set('Authorization', member.authorization);
+      expect(download.status).toBe(200);
+      expect(download.headers['cache-control']).toBe('no-store');
+      expect(download.body.url).toBe('https://receipts-test.supabase.co/storage/v1/object/sign/' + objectPath + '?token=test');
+      expect(storage).toHaveBeenCalledTimes(2);
+    } finally {
+      storage.mockRestore();
+      env.SUPABASE_URL = previous.url;
+      env.SUPABASE_SECRET_KEY = previous.secret;
+    }
   });
 });

@@ -11,6 +11,7 @@ const input = z.strictObject({
   description: z.string().trim().max(2000).nullable().optional(),
   assignedToId: resourceId.nullable().optional(),
   dueAt: dateTime.nullable().optional(),
+  weeklyRotation: z.boolean().optional(),
 });
 const update = input.partial().extend({ status: status.optional() }).refine(
   (body) => Object.keys(body).length > 0, 'At least one task field is required',

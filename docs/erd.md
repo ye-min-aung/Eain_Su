@@ -192,10 +192,10 @@ The `task_reminders` outbox stores tenant-scoped due-chore reminders. A composit
 
 | Delete | Behavior |
 |---|---|
-| Apartment | Cascades members, tasks, expenses (and shares), electricity history; not exposed in the MVP |
+| Apartment | Cascades members, tasks, expenses (and shares), electricity history, community posts and polls; not exposed in the MVP |
 | User | Not exposed; `RESTRICT` from financial/history rows to preserve the ledger |
 | Expense | Cascades shares; admin only |
-| Task | Allowed for creator or admin |
+| Task | Allowed for creator or admin. Generated weekly occurrences retain their history and can be completed. |
 | Membership | Allowed for admin, or self when another admin remains; never for the last admin |
 
 ## Money and time
@@ -203,3 +203,10 @@ The `task_reminders` outbox stores tenant-scoped due-chore reminders. A composit
 - Amounts are integers in **MMK (kyats)**. The API field is `amountMmk`; the column is `amount_mmk`.
 - Timestamps are stored in UTC and rendered in `Asia/Yangon` by the app. Do not store local wall-clock times.
 - `spent_at`, `due_at`, and `changed_at` are domain times; `created_at`/`updated_at` are audit times.
+
+## Community and ledger extensions
+
+- Weekly chore occurrences identify their source task and Yangon week. The pair is unique and the scheduled query uses the weekly rotation lookup index.
+- Expenses store an optional receipt format. The private Supabase object path is derived from the apartment ID and expense ID.
+- `expense_shares.settled_at` records repayment and is indexed with apartment ID for outstanding share lookups.
+- Community posts are indexed by apartment, kind, creation time, and ID. Polls use the same ordering without kind. The vote primary key scopes one vote per user to a poll in the same apartment.

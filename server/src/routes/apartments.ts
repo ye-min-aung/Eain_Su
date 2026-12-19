@@ -8,6 +8,7 @@ import { changeMemberRole, joinApartment, listMembers, removeMember } from '../s
 import { electricityRouter } from './electricity.js';
 import { expenseRouter } from './expenses.js';
 import { taskRouter } from './tasks.js';
+import { communityRouter } from './community.js';
 
 const apartmentInput = z.strictObject({
   name: z.string().trim().min(1).max(120),
@@ -21,6 +22,7 @@ apartmentRouter.use(requireAuthentication);
 apartmentRouter.use('/:apartmentId/tasks', taskRouter);
 apartmentRouter.use('/:apartmentId/expenses', expenseRouter);
 apartmentRouter.use('/:apartmentId/electricity', electricityRouter);
+apartmentRouter.use('/:apartmentId/community', communityRouter);
 
 apartmentRouter.get('/', async (request, response) => {
   response.json({ items: await listApartments(authenticatedUserId(request)) });
