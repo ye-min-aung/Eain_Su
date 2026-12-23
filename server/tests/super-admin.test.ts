@@ -45,7 +45,8 @@ describe('super-admin portal', () => {
   afterEach(() => { env.SUPER_ADMIN_USER_IDS = configuredAdmins; });
 
   it('serves the portal and allows platform access only to configured accounts', async () => {
-    await request(app).get('/super-admin/').expect(200);
+    const page = await request(app).get('/super-admin/').expect(200);
+    expect(page.text).toContain('src="/admin/logo.png"');
     await request(app).get('/super-admin/portal.js').expect(200);
     await request(app).get(root + '/overview').expect(401);
     await request(app).get(root + '/overview').set('Authorization', await bearer(userId)).expect(403);

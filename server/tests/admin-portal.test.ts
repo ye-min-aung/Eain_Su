@@ -13,6 +13,8 @@ describe('household admin portal', () => {
     expect(page.headers['content-security-policy']).toContain("script-src 'self'");
     expect(page.text).toContain('Household admin');
     expect(page.text).toContain('src="/admin/portal.js"');
+    expect(page.text).toContain('src="/admin/logo.png"');
+    await request(app).get('/admin/logo.png').expect(200).expect('Content-Type', /image\/png/);
     await request(app).get('/admin/portal.js').expect(200).expect('Content-Type', /javascript/);
     await request(app).get('/admin/portal.css').expect(200).expect('Content-Type', /text\/css/);
   });
