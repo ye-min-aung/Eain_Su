@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
+import { getPrisma } from '../db/client.js';
 import { readAccessToken } from '../lib/access-token.js';
 import { AppError } from '../lib/app-error.js';
 
@@ -16,10 +17,13 @@ export function unauthorized(): AppError {
 export async function requireAuthentication(request: Request, response: Response, next: NextFunction) {
   response.set('Cache-Control', 'no-store');
   const token = /^Bearer +([^\s,]+)$/i.exec(request.get('Authorization') ?? '')?.[1];
-  const userId = token ? await readAccessToken(token) : null;
-  if (!userId) throw unauthorized();
-
-  request.authenticatedUserId = userId;
+  const session = token ? await readAccessToken(token) : null;
+  if (!session) throw unauthorized();
+  const user = await getPrisma().user.findUnique({
+    where: { id: session.userId }, select: { suspendedAt: true, sessionVersion: true },
+  });
+  if (!user || user.suspendedAt || user.sessionVersion !== session.sessionVersion) throw unauthorized();
+  request.authenticatedUserId = session.userId;
   next();
 }
 

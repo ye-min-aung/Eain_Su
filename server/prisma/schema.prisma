@@ -24,6 +24,8 @@ model User {
   locale       String   @default("en") @db.VarChar(10)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
+  suspendedAt DateTime? @map("suspended_at")
+  sessionVersion Int @default(0) @map("session_version")
 
   memberships       ApartmentMember[]
   createdApartments Apartment[]       @relation("ApartmentCreator")
@@ -35,6 +37,8 @@ model User {
   expenseShares     ExpenseShare[]
   electricityChanges ElectricityStatusHistory[]
 
+  @@index([displayName])
+  @@index([createdAt, id])
   @@map("users")
 }
 
@@ -77,7 +81,21 @@ model Apartment {
   polls Poll[]
 
   @@index([createdById])
+  @@index([name])
+  @@index([createdAt, id])
   @@map("apartments")
+}
+
+model AccountModerationEvent {
+  id           String   @id @default(cuid())
+  actorId      String   @map("actor_id")
+  targetUserId String   @map("target_user_id")
+  suspended    Boolean
+  reason       String   @db.VarChar(300)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([targetUserId, createdAt, id])
+  @@map("account_moderation_events")
 }
 
 enum CommunityPostKind {

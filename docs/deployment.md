@@ -118,6 +118,14 @@ Free-plan constraints:
 - May restart at any time. Never hold sessions or jobs in memory.
 - Blocks SMTP ports 25/465/587. Use an HTTPS email API if password-reset email is added.
 
+### Super-admin portal
+
+1. Apply the migrations to the existing TiDB database from the `server` directory with `npm.cmd run db:deploy` before deploying the new server. The migration adds account status, session version, directory indexes, and moderation history.
+2. Look up the intended staff account IDs through the deployment database or the authenticated `GET /api/v1/me` response. In the existing Render service's environment, set `SUPER_ADMIN_USER_IDS` to those comma-separated IDs. An empty value denies all platform access.
+3. Deploy the matching commit on `eainsu-api`. Open `/super-admin/` on the same service origin and sign in as a configured account. Check that an ordinary household admin receives a platform access error.
+
+Suspension revokes existing sessions and preserves household records. Restoring an account allows a fresh sign-in. To remove platform privileges, remove the ID from `SUPER_ADMIN_USER_IDS` and redeploy the service.
+
 ## 3. Mobile: Android APK
 
 1. Sign in to Expo with `npx.cmd eas-cli login` and link the app to the intended Expo project with `npx.cmd eas-cli init`. Run both commands from `mobile/`.

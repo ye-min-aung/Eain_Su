@@ -1,0 +1,17 @@
+.totals { color: var(--muted); font-variant-numeric: tabular-nums; }
+.directory { margin-top: 1.15rem; }
+button[aria-pressed="true"] { background: var(--ink); color: white; font-weight: 650; }
+button[aria-pressed="true"]:hover:not(:disabled) { background: #25566b; }
+.search { align-items: end; margin-top: 1rem; }
+.search label { flex: 1 1 220px; max-width: 450px; }
+caption { text-align: left; font-size: 1.1rem; font-weight: 700; margin-block: .3rem; }
+td .actions { flex-wrap: nowrap; }
+.record-id { display: block; margin-top: .25rem; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
+.pages { justify-content: flex-end; margin-top: 1rem; }
+#empty { margin-block: .75rem; }
+textarea { width: 100%; resize: vertical; padding: .55rem .65rem; border: 1px solid #a9bec7; border-radius: .48rem; color: inherit; font: inherit; }
+#moderation-form { margin-top: .75rem; }
+#audit { width: min(560px, calc(100% - 2rem)); }
+#audit-entries { padding-inline-start: 1.25rem; }
+#audit-entries li + li { margin-top: .7rem; }
+#error, #status { margin: .75rem auto; }

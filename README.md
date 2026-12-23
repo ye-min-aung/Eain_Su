@@ -14,6 +14,10 @@ With the API running locally, open [the admin portal](http://localhost:3000/admi
 
 On Render, open `/admin/` on the service origin after deploying the server commit. The portal uses the same API and database as the mobile app.
 
+### Super-admin web portal
+
+Platform administrators can open `/super-admin/` to search the user and household directories, review account status, and suspend or restore user access with a recorded reason. Access is granted to specific Eain Su user IDs through the server environment. See the [deployment runbook](docs/deployment.md#super-admin-portal) for the migration and setup.
+
 
 2.	Functional Requirements
 Phase 1 – MVP:

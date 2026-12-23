@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eain Su Super Admin</title>
+  <link rel="stylesheet" href="/admin/portal.css">
+  <link rel="stylesheet" href="/super-admin/portal.css">
+  <script type="module" src="/super-admin/portal.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/super-admin/"><span aria-hidden="true">⌂</span> Eain Su</a>
+    <div id="identity" class="identity" hidden><span id="account"></span><button id="sign-out" type="button">Sign out</button></div>
+  </header>
+  <main>
+    <section id="login" class="panel login">
+      <h1>Super admin</h1>
+      <p>Sign in with an authorized Eain Su account.</p>
+      <form id="sign-in">
+        <label>Email <input name="email" type="email" autocomplete="username" maxlength="255" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit" disabled>Sign in</button>
+      </form>
+    </section>
+    <p id="status" role="status" hidden></p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="workspace" hidden>
+      <div class="page-heading"><h1>Super admin</h1><div class="totals" id="totals"></div></div>
+      <section class="panel directory">
+        <nav class="actions" aria-label="Platform directories">
+          <button id="users" type="button" aria-pressed="true">Users</button>
+          <button id="households" type="button" aria-pressed="false">Households</button>
+        </nav>
+        <form id="search" class="actions search">
+          <label><span id="search-label">Search by name, email or ID</span><input name="q" type="search" maxlength="120"></label>
+          <button type="submit">Search</button>
+        </form>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="directory-label">
+          <table>
+            <caption id="directory-label">User directory</caption>
+            <thead><tr id="columns"></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" hidden>No results.</p>
+        <div class="actions pages">
+          <button id="previous" type="button" disabled>Previous</button>
+          <button id="next" type="button" disabled>Next</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="moderation" aria-labelledby="moderation-title" aria-describedby="moderation-description">
+    <h2 id="moderation-title"></h2>
+    <p id="moderation-description"></p>
+    <form id="moderation-form">
+      <label>Reason <textarea name="reason" rows="3" minlength="3" maxlength="300" required></textarea></label>
+      <p id="moderation-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button id="cancel" type="button">Cancel</button><button id="confirm" class="primary" type="submit"></button></div>
+    </form>
+  </dialog>
+  <dialog id="audit" aria-labelledby="audit-title">
+    <h2 id="audit-title"></h2>
+    <p id="audit-status" role="status"></p>
+    <ul id="audit-entries"></ul>
+    <div class="actions"><button id="older" type="button" hidden>Load older entries</button><form method="dialog"><button>Close</button></form></div>
+  </dialog>
+</body>
+</html>

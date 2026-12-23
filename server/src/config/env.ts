@@ -9,6 +9,8 @@ const envSchema = z.object({
   SUPABASE_URL: z.url({ protocol: /^https$/ }).optional(),
   SUPABASE_SECRET_KEY: z.string().trim().min(1).optional(),
   CRON_SECRET: z.string().refine((secret) => Buffer.byteLength(secret) >= 32, 'CRON_SECRET must contain at least 32 bytes').optional(),
+  SUPER_ADMIN_USER_IDS: z.string().default('').transform((value) => value.split(',').map((id) => id.trim()).filter(Boolean))
+    .pipe(z.array(z.string().regex(/^[a-z0-9]{25}$/)).max(25)),
   JWT_ACCESS_SECRET: z.string().refine(
     (secret) => Buffer.byteLength(secret) >= 32,
     'JWT_ACCESS_SECRET must contain at least 32 bytes',

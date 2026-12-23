@@ -28,6 +28,8 @@ erDiagram
     varchar password_hash "Argon2id"
     varchar display_name
     varchar locale "en or my"
+    datetime suspended_at "nullable"
+    int session_version
     datetime created_at
     datetime updated_at
   }
@@ -125,12 +127,20 @@ erDiagram
 - `email` unique; stored lowercase.
 - `password_hash` is never selected by API responses.
 - No hard-delete endpoint in the MVP; deleting a user would orphan expenses and history.
+- Directory indexes on `display_name` and `(created_at, id)` support prefix search and newest-first pages.
+- `suspended_at` blocks access. Suspension increments `session_version` so previously issued access tokens stay invalid after restoration.
+
+### account_moderation_events
+
+- One append-only row per account status change records the acting administrator ID, target account ID, new suspension state, reason, and UTC timestamp.
+- Index `(target_user_id, created_at, id)` supports the account's audit history. IDs are retained as audit values independent of account deletion.
 
 ### apartments
 
 - `invite_code` unique. Use 8 characters from an unambiguous alphabet (no `0/O`, `1/I/L`), uppercase in storage, compared case-insensitively.
 - `created_by_id` references `users.id` with `ON DELETE RESTRICT`.
 - Index: `created_by_id`.
+- Directory indexes on `name` and `(created_at, id)` support search and newest-first pages.
 
 ### apartment_members
 

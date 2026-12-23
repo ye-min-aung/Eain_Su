@@ -15,10 +15,10 @@ export function accessTokenKey(): Uint8Array {
   return new TextEncoder().encode(env.JWT_ACCESS_SECRET);
 }
 
-export function issueAccessToken(userId: string): Promise<string> {
+export function issueAccessToken(userId: string, sessionVersion = 0): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
 
-  return new SignJWT({ type: 'access' })
+  return new SignJWT({ type: 'access', version: sessionVersion })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setIssuer(issuer)
     .setAudience(audience)
@@ -29,7 +29,7 @@ export function issueAccessToken(userId: string): Promise<string> {
     .sign(accessTokenKey());
 }
 
-export async function readAccessToken(token: string): Promise<string | null> {
+export async function readAccessToken(token: string): Promise<{ userId: string; sessionVersion: number } | null> {
   const key = accessTokenKey();
   try {
     const { payload } = await jwtVerify(token, key, {
@@ -37,7 +37,9 @@ export async function readAccessToken(token: string): Promise<string | null> {
       requiredClaims: ['sub', 'iat', 'exp', 'jti'],
       maxTokenAge: accessTokenLifetime,
     });
-    return payload.type === 'access' && payload.sub ? payload.sub : null;
+    const version = payload.version === undefined ? 0 : payload.version;
+    if (payload.type !== 'access' || !payload.sub || typeof version !== 'number' || !Number.isSafeInteger(version) || version < 0) return null;
+    return { userId: payload.sub, sessionVersion: version };
   } catch (error) {
     if (error instanceof errors.JOSEError) return null;
     throw error;

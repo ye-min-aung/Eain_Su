@@ -126,6 +126,18 @@ The last admin cannot be removed or demoted.
 | 1.7 | `GET/DELETE /api/v1/apartments/{apartmentId}/expenses/{expenseId}` | Expense detail / delete |
 | 1.8 | `GET/POST /api/v1/apartments/{apartmentId}/electricity` | Current status + history |
 
+The super-admin portal uses authenticated routes under `/api/v1/super-admin`. The server requires a user ID in `SUPER_ADMIN_USER_IDS` for every request.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /overview` | Total users and households |
+| `GET /users` | User directory and account status |
+| `GET /households` | Household names and membership counts |
+| `GET /users/{userId}/audit` | Account moderation history |
+| `PATCH /users/{userId}/status` | Set `suspended` and record the required `reason` |
+
+Directory and history routes return `{ items, nextCursor }` and accept `limit` and `cursor`. Directories also accept `q` for name or email prefix search and exact ID lookup. Suspended accounts cannot sign in or use previous access or refresh tokens.
+
 ### Additional endpoints and fields
 
 All paths below use the prefix `/api/v1/apartments/{apartmentId}` unless stated otherwise. Existing apartment membership checks apply.

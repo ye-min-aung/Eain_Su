@@ -5,6 +5,7 @@ import { getPrisma } from '../db/client.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { accessTokenLifetime, issueAccessToken } from '../lib/access-token.js';
 import { AppError } from '../lib/app-error.js';
+import { lockAccount } from './account-lock.js';
 
 type Registration = {
   email: string;
@@ -54,9 +55,9 @@ function refreshTokenHash(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-async function createTokenPair(userId: string) {
+async function createTokenPair(userId: string, sessionVersion: number) {
   return {
-    accessToken: await issueAccessToken(userId),
+    accessToken: await issueAccessToken(userId, sessionVersion),
     refreshToken: randomBytes(32).toString('base64url'),
     expiresIn: accessTokenLifetime,
   };
@@ -80,45 +81,49 @@ export async function loginUser(email: string, password: string, userAgent?: str
   const { passwordHash, ...user } = record;
   if (!(await verify(passwordHash, password))) throw invalidCredentials();
 
-  const pair = await createTokenPair(user.id);
-  const familyId = randomUUID();
-
-  await prisma.refreshToken.create({
-    data: {
-      id: familyId,
-      familyId,
-      userId: user.id,
-      tokenHash: refreshTokenHash(pair.refreshToken),
-      expiresAt: new Date(Date.now() + refreshTokenLifetime),
-      userAgent: userAgent?.slice(0, 255),
-    },
-    select: { id: true },
+  return prisma.$transaction(async (transaction) => {
+    const account = await lockAccount(transaction, user.id);
+    if (!account || account.suspendedAt) throw invalidCredentials();
+    const pair = await createTokenPair(user.id, account.sessionVersion);
+    const familyId = randomUUID();
+    await transaction.refreshToken.create({
+      data: {
+        id: familyId,
+        familyId,
+        userId: user.id,
+        tokenHash: refreshTokenHash(pair.refreshToken),
+        expiresAt: new Date(Date.now() + refreshTokenLifetime),
+        userAgent: userAgent?.slice(0, 255),
+      },
+      select: { id: true },
+    });
+    return { ...pair, user };
   });
-
-  return { ...pair, user };
 }
 
 async function withRefreshToken<T>(
   token: string,
-  run: (transaction: Prisma.TransactionClient, tokenId: string, familyId: string) => Promise<T>,
+  run: (transaction: Prisma.TransactionClient, tokenId: string, familyId: string, sessionVersion: number) => Promise<T>,
 ): Promise<T | null> {
   if (!issuedRefreshToken.test(token)) return null;
 
   const prisma = getPrisma();
   const tokenRef = await prisma.refreshToken.findUnique({
     where: { tokenHash: refreshTokenHash(token) },
-    select: { id: true, familyId: true },
+    select: { id: true, familyId: true, userId: true },
   });
   if (!tokenRef) return null;
 
   return prisma.$transaction(async (transaction) => {
+    const account = await lockAccount(transaction, tokenRef.userId);
+    if (!account || account.suspendedAt) return null;
     // Every mutation in the family locks its original row before reading token state.
     const root = await transaction.$queryRaw<{ id: string }[]>`
       SELECT id FROM refresh_tokens WHERE id = ${tokenRef.familyId} FOR UPDATE
     `;
     if (root.length === 0) return null;
 
-    return run(transaction, tokenRef.id, tokenRef.familyId);
+    return run(transaction, tokenRef.id, tokenRef.familyId, account.sessionVersion);
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 }
 
@@ -130,7 +135,7 @@ async function revokeFamily(transaction: Prisma.TransactionClient, familyId: str
 }
 
 export async function rotateRefreshToken(token: string, userAgent?: string) {
-  const pair = await withRefreshToken(token, async (transaction, id, familyId) => {
+  const pair = await withRefreshToken(token, async (transaction, id, familyId, sessionVersion) => {
     const current = await transaction.refreshToken.findUnique({
       where: { id },
       select: { userId: true, revokedAt: true, expiresAt: true },
@@ -143,7 +148,7 @@ export async function rotateRefreshToken(token: string, userAgent?: string) {
       return null;
     }
 
-    const replacement = await createTokenPair(current.userId);
+    const replacement = await createTokenPair(current.userId, sessionVersion);
     const next = await transaction.refreshToken.create({
       data: {
         userId: current.userId,

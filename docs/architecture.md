@@ -88,6 +88,8 @@ request
 - Tokens share a `family_id`, set to the original refresh row's ID. Rotation and revocation serialize on that row. Reuse before expiry revokes the whole family and the client is signed out.
 - Logout revokes the session represented by the refresh token, including a successor created by a concurrent refresh. It is idempotent and returns `204`.
 - The mobile app keeps the access token in memory and the refresh token in SecureStore. A single refresh request is shared when several API calls fail at once; a failed refresh clears the session.
+- The super-admin portal keeps its session in browser memory and requires sign-in again after access expires.
+- Authenticated requests use the user's current suspension status and session version. Suspension revokes refresh tokens and increments the version. An account lock serializes suspension with sign-in and token rotation. A token issued before versioning has version zero.
 
 ```mermaid
 sequenceDiagram
@@ -111,6 +113,7 @@ sequenceDiagram
 {
   "sub": "user id",
   "type": "access",
+  "version": 0,
   "iss": "eainsu-api",
   "aud": "eainsu-app",
   "jti": "token id",
@@ -126,6 +129,7 @@ Apartment roles are deliberately **not** in the JWT. Roles can change at any tim
 - Every domain table carries `apartment_id`; every query is scoped through a membership check.
 - The route parameter is authoritative. The API never accepts an `apartmentId` in a request body.
 - `apartment_members` is the single source of truth for roles.
+- Platform administration is authorized separately on every `/api/v1/super-admin` request using the configured user ID allowlist. Directory results expose selected account and household metadata. Status changes and their reasons are recorded in the same transaction as the change.
 
 | Action | Guest | Member | Admin |
 |---|---|---|---|

@@ -11,7 +11,7 @@ const typeCheckedConfigs = tseslint.configs.recommendedTypeChecked.map((config) 
 export default tseslint.config(
   { ignores: ['dist/**', 'build/**', 'node_modules/**', 'src/generated/**'] },
   js.configs.recommended,
-  { files: ['admin/**/*.js'], languageOptions: { globals: globals.browser } },
+  { files: ['admin/**/*.js', 'super-admin/**/*.js'], languageOptions: { globals: globals.browser } },
   ...typeCheckedConfigs,
   {
     files: tsFiles,
