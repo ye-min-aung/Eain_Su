@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { fileURLToPath } from 'node:url';
 
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -11,12 +12,15 @@ import { healthRouter } from './routes/health.js';
 import { jobsRouter } from './routes/jobs.js';
 import { meRouter } from './routes/me.js';
 
+const adminDirectory = fileURLToPath(new URL('../admin/', import.meta.url));
+
 export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.use(helmet());
+  app.use('/admin', express.static(adminDirectory, { dotfiles: 'ignore' }));
   app.use(
     cors({
       origin:

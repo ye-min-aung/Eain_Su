@@ -8,6 +8,12 @@ This mobile app helps apartment roommates manage their shared life by tracking b
 — especially tailored for Myanmar lifestyle (e.g., electricity status, bill shared, taks).
 Team: Ye Min Aung (Frontend – React Native), Nway Pwint Phyu (Backend - Node.js/Express)
 
+### Household admin web portal
+
+With the API running locally, open [the admin portal](http://localhost:3000/admin/) and sign in with your Eain Su account. You can create a household or manage households where you are an admin. The dashboard shows electricity status, open chores, and outstanding net balances. Admins can search members, change roles, remove members, and replace invite codes.
+
+On Render, open `/admin/` on the service origin after deploying the server commit. The portal uses the same API and database as the mobile app.
+
 
 2.	Functional Requirements
 Phase 1 – MVP:

@@ -88,6 +88,10 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
   Provider research is in [docs/payments.md](docs/payments.md). Sandbox and provider approval for member-to-member repayment are pending.
 - [ ] **3.5 IoT, trust score, premium** — on hold.
 
+## Household admin web portal
+
+- [x] Serve the responsive portal at `/admin/`. Household admins can review electricity, open chores and balances, switch or create households, manage member roles and access, and replace invite codes.
+
 ## External blockers
 
 - Resolved: TiDB Cloud, Render, and Supabase are configured; production migrations and the backend release are live.

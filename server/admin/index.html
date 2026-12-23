@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eain Su Household Admin</title>
+  <link rel="stylesheet" href="/admin/portal.css">
+  <script type="module" src="/admin/portal.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/admin/"><span aria-hidden="true">⌂</span> Eain Su</a>
+    <div class="identity" hidden><span id="identity"></span><button id="sign-out" type="button">Sign out</button></div>
+  </header>
+  <main>
+    <section id="login" class="panel login">
+      <h1>Household admin</h1>
+      <p>Sign in with the account you use in the Eain Su app.</p>
+      <form id="sign-in">
+        <label>Email <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit" disabled>Sign in</button>
+      </form>
+      <p id="login-status" role="status" hidden></p>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </section>
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <div><h1 id="household-name">Household admin</h1><p id="household-address" hidden></p></div>
+        <div class="actions">
+          <label id="switcher" hidden>Household <select id="household"></select></label>
+          <button id="refresh" type="button" hidden>Refresh dashboard</button>
+        </div>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="workspace-error" class="error" role="alert" hidden></p>
+      <button id="retry" type="button" hidden>Reload households</button>
+      <section id="empty" class="panel" hidden>
+        <h2>No households to manage</h2>
+        <p>Your admin households will appear here. You can also create one below.</p>
+      </section>
+      <section id="dashboard" hidden aria-label="Household dashboard">
+        <div class="metrics">
+          <article class="metric power"><h2>Electricity</h2><strong id="power">—</strong></article>
+          <article class="metric"><h2>Open chores</h2><strong id="chores">—</strong></article>
+          <article class="metric"><h2>Outstanding net balance</h2><strong id="balance">—</strong></article>
+        </div>
+        <section class="panel members">
+          <div class="section-heading"><h2>Members</h2><label>Search members <input id="member-search" type="search"></label></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Household member table">
+            <table>
+              <thead><tr><th scope="col">Name</th><th scope="col">Joined</th><th scope="col">Role</th><th scope="col">Action</th></tr></thead>
+              <tbody id="member-rows"></tbody>
+            </table>
+          </div>
+          <p id="no-results" hidden>No members match your search.</p>
+        </section>
+        <section class="panel invite">
+          <div><h2>Invite code</h2><p>Share this code with people you want to join the household.</p><code id="invite-code"></code></div>
+          <div class="actions"><button id="copy" type="button">Copy code</button><button id="rotate" type="button">Replace code</button></div>
+        </section>
+      </section>
+      <details id="create" class="panel" hidden>
+        <summary>Create a household</summary>
+        <form id="create-form" class="create-form">
+          <label>Household name <input name="name" required maxlength="120"></label>
+          <label>Address (optional) <input name="address" maxlength="255"></label>
+          <button class="primary" type="submit">Create household</button>
+        </form>
+      </details>
+    </section>
+  </main>
+  <dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-description"></p>
+      <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" id="confirm" value="confirm"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>
