@@ -139,8 +139,8 @@ function apartmentPath() {
 async function loadHouseholds(preferredId = selected?.apartment.id) {
   byId('retry').hidden = true;
   byId('dashboard').hidden = true;
-  const { items } = await request('/apartments');
-  memberships = items.filter(({ role }) => role === 'admin');
+  const { memberships: accountMemberships } = await request('/me');
+  memberships = accountMemberships.filter(({ role }) => role === 'admin');
   selected = memberships.find(({ apartment }) => apartment.id === preferredId) ?? memberships[0];
   renderHouseholds();
   if (!selected) return;
