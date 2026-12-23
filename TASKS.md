@@ -92,6 +92,7 @@ Workflow: **one task = one commit**. Update the checkbox in the same commit. Eac
 
 - [x] Serve the responsive portal at `/admin/`. Household admins can review electricity, open chores and balances, switch or create households, manage member roles and access, and replace invite codes.
 - [x] Serve a platform portal at `/super-admin/` with searchable directories, account suspension and restoration, and moderation history. Configure the administrator allowlist and apply the migration before deployment.
+- [x] Use the Eain Su logo on both portals, on mobile sign-in, and in the Expo icon and splash configuration.
 
 ## External blockers
 

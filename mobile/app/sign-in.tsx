@@ -1,5 +1,6 @@
 import { useLanguage } from '@/lib/language';
 import { useRef, useState } from 'react';
+import { Image, StyleSheet } from 'react-native';
 
 import { Button, ErrorMessage, Field, Heading, Page, Panel, Subtitle } from '@/components/ui';
 import { registerAccount, useAuth } from '@/lib/auth';
@@ -49,6 +50,7 @@ export default function SignInScreen() {
   return (
     <Page>
       <Button label={locale === 'en' ? 'မြန်မာ' : 'English'} secondary disabled={busy} onPress={toggle} />
+      <Image source={require('../assets/images/eain-su-logo.png')} style={styles.logo} />
       <Heading>{registering ? t("Create an account") : t("Sign in to Eain Su")}</Heading>
       {registering ? <Subtitle>{t("Use at least 8 characters for your password.")}</Subtitle> : null}
       <Panel>
@@ -68,3 +70,7 @@ export default function SignInScreen() {
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  logo: { width: 132, height: 132, alignSelf: 'center', borderRadius: 16 },
+});
